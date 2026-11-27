@@ -1,0 +1,56 @@
+{
+  "system": "RoadGuard E08",
+  "status": "FROZEN",
+  "classes": {
+    "0": "D00",
+    "1": "D10",
+    "2": "D20",
+    "3": "D40"
+  },
+  "models": {
+    "E01": {
+      "file": "models/e01_best.pt",
+      "architecture": "YOLOv8n",
+      "imgsz": 640,
+      "sha256": "acbca4937256d3f518e3413fe0e5a0c4fa8a9bc4f8f97bfc56b96e438a95bab0"
+    },
+    "E07-R1": {
+      "file": "models/e07_r1_best.pt",
+      "architecture": "YOLO11n",
+      "imgsz": 960,
+      "sha256": "e92a0d16b5543eab5abafeef35e973b5e5cfbf6dc0185637200424943095f51d"
+    }
+  },
+  "inference": {
+    "raw_confidence": 0.001,
+    "nms_iou": 0.7,
+    "max_det": 300
+  },
+  "router": {
+    "feature": "delta_D40_max",
+    "definition": "E07-R1 maximum D40 confidence minus E01 maximum D40 confidence",
+    "threshold": 0.05,
+    "rule": "If delta_D40_max > 0.050, select E07-R1; otherwise select E01.",
+    "tie_policy": "E01"
+  },
+  "locked_test": {
+    "images": 1615,
+    "RDD": 715,
+    "HRP4K": 900,
+    "E01_mAP50_95": 0.245635,
+    "E07_R1_mAP50_95": 0.162243,
+    "E08_mAP50_95": 0.292505,
+    "E08_gain_vs_E01_percent": 19.08,
+    "E08_gain_vs_E07_R1_percent": 80.29
+  },
+  "deployment": {
+    "mixed_or_unknown_domain": "E08",
+    "known_RDD_only": "E01",
+    "known_HRP4K_pothole_only": "E07-R1"
+  },
+  "scientific_policy": {
+    "models_frozen": true,
+    "router_frozen": true,
+    "post_test_tuning_allowed": false
+  }
+}

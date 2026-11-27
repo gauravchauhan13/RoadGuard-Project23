@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://roadguard.project23.org/schemas/dataset_version.schema.json",
+  "title": "RoadGuard Dataset Version Release Manifest Schema",
+  "description": "Formal release manifest documenting dataset versions, component inventories, partition checksums, and audit status.",
+  "type": "object",
+  "required": [
+    "dataset_version",
+    "release_date",
+    "manifest_file",
+    "manifest_sha256",
+    "split_policy_version",
+    "summary_counts",
+    "class_counts",
+    "governance_status"
+  ],
+  "properties": {
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.]+)?$",
+      "description": "Semantic version of the dataset release (e.g. v1.0.0, v0.2.0-rc1)."
+    },
+    "release_date": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date of publication/freeze."
+    },
+    "description": {
+      "type": "string",
+      "description": "Summary of updates, source datasets included, and intended task scope."
+    },
+    "manifest_file": {
+      "type": "string",
+      "description": "Relative path to master manifest CSV file."
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Cryptographic SHA256 digest of the master manifest CSV file."
+    },
+    "split_policy_version": {
+      "type": "string",
+      "description": "Version identifier of the governing split policy (e.g. SP-2026.1)."
+    },
+    "source_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Map of source dataset names to their upstream versions or release tags."
+    },
+    "annotation_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Map of annotation tasks to their respective schema and label release versions."
+    },
+    "summary_counts": {
+      "type": "object",
+      "required": ["total_records", "train_records", "val_records", "test_records"],
+      "properties": {
+        "total_records": { "type": "integer", "minimum": 0 },
+        "train_records": { "type": "integer", "minimum": 0 },
+        "val_records": { "type": "integer", "minimum": 0 },
+        "test_records": { "type": "integer", "minimum": 0 },
+        "negative_samples": { "type": "integer", "minimum": 0 },
+        "video_frame_records": { "type": "integer", "minimum": 0 },
+        "gps_tagged_records": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "class_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Instance counts per class across all partitions."
+    },
+    "partition_checksums": {
+      "type": "object",
+      "properties": {
+        "train_sha256": { "type": "string" },
+        "val_sha256": { "type": "string" },
+        "test_sha256": { "type": "string" }
+      },
+      "description": "Deterministic SHA256 hashes of the sorted record_ids in each split."
+    },
+    "governance_status": {
+      "type": "object",
+      "required": ["deduplication_performed", "leakage_audit_passed", "license_verified", "test_partition_locked"],
+      "properties": {
+        "deduplication_performed": { "type": "boolean" },
+        "leakage_audit_passed": { "type": "boolean" },
+        "license_verified": { "type": "boolean" },
+        "test_partition_locked": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

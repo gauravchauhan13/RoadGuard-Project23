@@ -1,0 +1,19 @@
+# RoadGuard Project 23 — Python Dependencies
+# Environment: Python 3.12 (x86_64) on Windows / Linux
+
+# Core Web Application & API Server
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.9
+
+# Computer Vision & Video Processing
+opencv-python>=4.10.0
+numpy>=1.26.0,<2.0.0
+
+# Deep Learning Inference & Runtimes
+onnxruntime>=1.20.0
+torch>=2.4.0
+
+# Automated Testing & Verification
+pytest>=8.0.0
+httpx>=0.27.0

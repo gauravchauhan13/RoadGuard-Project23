@@ -1,0 +1,59 @@
+{
+  "system": "RoadGuard (Project 23)",
+  "release_identifier": "RoadGuard-0.2.0-rc2",
+  "release_name": "Project 23 Release Candidate 2 (Borderline Pothole Candidate Verification)",
+  "base_release": "RoadGuard-0.2.0-rc1",
+  "date": "2026-11-22T07:13:37.354053Z",
+  "closure_status": "RELEASE CANDIDATE 2",
+  "governance": {
+    "test_lock_status": "CLOSED",
+    "lstm_boundary": "Historical longitudinal sequence required; video frames strictly isolated",
+    "vae_boundary": "Augmentation research only; isolated from production inference",
+    "segmentation_boundary": "DeepCrack crack masks for D00/D10/D20; geometric cavity proxy for D40",
+    "model_weights": "Frozen E08, GoogLeNet, U-Net; zero retraining, zero fine-tuning, zero weight alterations"
+  },
+  "rc2_enhancement": {
+    "feature": "Borderline Pothole Candidate Verification",
+    "target_band": "0.15 <= detector_confidence < 0.20 for class D40",
+    "still_image_policy": "Rule B (Geometric plausibility gate + GoogLeNet secondary verification P(D40) >= 0.50)",
+    "video_stream_policy": "Rule T1 (Temporal hysteresis: BORDERLINE_PROVISIONAL promoted to VERIFIED_BORDERLINE on >= 2 frames persistence; 1-frame flickers expire)",
+    "provenance_policy": "Strict separation: raw detector proposal confidence and classifier probability remain independent and unmerged",
+    "default_operating_mode": "Balanced Production (0.20) with Rule B and Rule T1 active",
+    "operator_override": "--no-borderline-verification (reverts to strict RC1 0.20 behavior)"
+  },
+  "operating_profiles": {
+    "balanced_production_rc2": 0.2,
+    "balanced_production_rc1_mode": 0.2,
+    "high_recall_audit": 0.15
+  },
+  "benchmarks": {
+    "detection_e08": {
+      "mAP50": 0.5512,
+      "mAP50_95": 0.2925
+    },
+    "classification_googlenet": {
+      "val_macro_f1": 0.703403,
+      "locked_test_accuracy": 0.80129,
+      "locked_test_macro_f1": 0.62361
+    },
+    "segmentation_unet": {
+      "locked_test_global_iou": 0.70303,
+      "locked_test_dice": 0.825623,
+      "precision": 0.807792,
+      "recall": 0.844258,
+      "specificity": 0.990915,
+      "threshold": 0.5
+    }
+  },
+  "critical_artifacts_sha256": {
+    "models/deployment/detection/e01_best.onnx": "1b4cc91f6a7e609318b8acd9c7ce2fef2d1585b8cc65a9c5feaa309143100b61",
+    "models/deployment/detection/e07_r1_best.onnx": "257396db1be0834d5c74a2d401a25ad747484763b0ce5506ac21f3099c6325cd",
+    "models/deployment/classification/p23_cls_02_googlenet.onnx": "b8e5bc324a594133f8bd213d063350d36f66d389590ba6f088158d70d9fd7485",
+    "models/deployment/segmentation/p23_seg_01_unet.onnx": "5c92ca772e44d567eb8437d88e39e0a4f1a4385addedcb8dd1d33c6a3ef8c5aa",
+    "bin/roadguard_app.exe": "24870d71c4ba7d0f543050708789a2d855d31d4f4f5a277b33590cc4681f26b0",
+    "docs/RC2_BORDERLINE_POTHOLE_VERIFICATION.md": "84b5134aa0231af750d8fbdd1a65f34b8ac292e75e3b359b385c2f7bf3442d70",
+    "src/vision/pipeline.cpp": "cbc56daf137f6d681a262300f56ffd47961d76d6e88bdfe74c6c78ce06e4cad9",
+    "scripts/video_processor.py": "2a659eeb1abc65c572dc6a8b8a04e7e2dfc17f6bd3309287ce560a072863abfe",
+    "app/dashboard/database.py": "cf23a0c8c29b964f00acb9aa3450df6ef44b2b6663ef18593b080e1f18a6199e"
+  }
+}

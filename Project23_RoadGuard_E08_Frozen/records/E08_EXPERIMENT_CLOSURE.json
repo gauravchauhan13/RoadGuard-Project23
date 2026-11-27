@@ -1,0 +1,95 @@
+{
+  "experiment": "E08",
+  "status": "CLOSED",
+  "timestamp_utc": "2026-11-20T17:12:59.094746+00:00",
+  "system": "Frozen E01 + E07-R1 deterministic router",
+  "specialists": {
+    "E01": {
+      "architecture": "YOLOv8n",
+      "sha256": "acbca4937256d3f518e3413fe0e5a0c4fa8a9bc4f8f97bfc56b96e438a95bab0",
+      "imgsz": 640
+    },
+    "E07-R1": {
+      "architecture": "YOLO11n",
+      "sha256": "e92a0d16b5543eab5abafeef35e973b5e5cfbf6dc0185637200424943095f51d",
+      "imgsz": 960
+    }
+  },
+  "router": {
+    "feature": "delta_D40_max",
+    "threshold": 0.05,
+    "rule": "Select E07-R1 iff E07_R1_D40_max - E01_D40_max > 0.050; otherwise select E01.",
+    "selected_before_test": true,
+    "changed_after_test": false
+  },
+  "validation": {
+    "E01_mAP50_95": 0.270436,
+    "E07_R1_mAP50_95": 0.168453,
+    "E08_mAP50_95": 0.32383,
+    "oracle_mAP50_95": 0.350542
+  },
+  "locked_test": {
+    "images": 1615,
+    "RDD": 715,
+    "HRP4K": 900,
+    "boxes": 1581,
+    "E01": {
+      "mAP50": 0.457526,
+      "mAP50_95": 0.245635
+    },
+    "E07-R1": {
+      "mAP50": 0.364323,
+      "mAP50_95": 0.162243
+    },
+    "E08": {
+      "mAP50": 0.543951,
+      "mAP50_95": 0.292505
+    },
+    "E08_gain_vs_E01_absolute": 0.04687,
+    "E08_gain_vs_E01_relative_percent": 19.08,
+    "E08_gain_vs_E07_absolute": 0.130262,
+    "E08_gain_vs_E07_relative_percent": 80.29,
+    "ranking": [
+      "E08",
+      "E01",
+      "E07-R1"
+    ],
+    "winner": "E08"
+  },
+  "domain_results": {
+    "RDD2022_INDIA": {
+      "E01_mAP50_95": 0.335824,
+      "E07_R1_mAP50_95": 0.145449,
+      "E08_mAP50_95": 0.321413,
+      "best": "E01"
+    },
+    "HRP4K": {
+      "E01_mAP50_95": 0.002077,
+      "E07_R1_mAP50_95": 0.249785,
+      "E08_mAP50_95": 0.226376,
+      "best": "E07-R1"
+    }
+  },
+  "scientific_integrity": {
+    "pretest_freeze_sha256": "9a8f220bd1ec57cc691cfa5105e92019d389ff2601f8493c85d4449195802a05",
+    "router_selected_before_test": true,
+    "test_used_for_router_tuning": false,
+    "post_test_tuning": false,
+    "specialists_modified_after_test": false,
+    "router_modified_after_test": false
+  },
+  "final_artifact_hashes": {
+    "E01_TEST_RAW.csv": "3a6f80177981a437f53a102fac1829bbcc909d53be24ca024f823853da1f0df5",
+    "E07_R1_TEST_RAW.csv": "289fe6f7db23e5bd8e4c85426b96ff124f6e3385746f048737dd4345397a4d37",
+    "E08_FROZEN_ROUTED_TEST_RAW.csv": "cfb499aad2582d7c1a55ad34c89f2ff0792b619b12e1896ab9795a183be90278",
+    "E08_FROZEN_ROUTER_TEST_DECISIONS.csv": "4351a4bbc7225f13cc8708b8422874692414eee844203fbfadc6f5f86c8e3d06",
+    "E08_FINAL_LOCKED_TEST_SUMMARY.csv": "b27fd5a7c16a5629cde004a93639d6418ba3f5d503f0bd66a75bdb0416cc5555",
+    "E08_FINAL_LOCKED_TEST_CLASS_AP.csv": "2eded2cdeed19dd9d0f57869bdb8d384a20efd4ee816daa3f3f4aa0b8d8f2067",
+    "E08_FINAL_LOCKED_TEST_RESULTS.json": "27d4a618d12ac5897b8ffa0de1900c4fcb3a36c7e14572ebd1cc3a9bd479f9e0"
+  },
+  "deployment_decision": {
+    "mixed_or_unknown_domain": "E08",
+    "known_RDD_only": "E01",
+    "known_HRP4K_pothole_only": "E07-R1"
+  }
+}

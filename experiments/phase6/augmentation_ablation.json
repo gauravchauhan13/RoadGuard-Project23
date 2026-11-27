@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-P06-005",
+  "name": "Feature Augmentation Ablation",
+  "purpose": "Study impact of Gaussian feature jitter (applied strictly to the training partition) on validation generalization.",
+  "dataset": {
+    "name": "TwoMoons",
+    "samples": 200,
+    "noise": 0.20,
+    "generation_seed": 42
+  },
+  "split": {
+    "train_ratio": 0.60,
+    "val_ratio": 0.20,
+    "test_ratio": 0.20,
+    "split_seed": 12345
+  },
+  "architecture": [2, 8, 4, 1],
+  "optimizer": "Momentum",
+  "learning_rate": 0.02,
+  "momentum": 0.90,
+  "epochs": 250,
+  "candidates": [
+    {
+      "name": "NoAugmentation",
+      "jitter_std": 0.0,
+      "probability": 0.0
+    },
+    {
+      "name": "WithTrainJitter",
+      "jitter_std": 0.08,
+      "probability": 0.70,
+      "seed": 42,
+      "constraint": "Applied strictly to training partition. Validation partition remains untouched."
+    }
+  ]
+}

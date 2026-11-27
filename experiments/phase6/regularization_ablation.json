@@ -1,0 +1,32 @@
+{
+  "experiment_id": "EXP-P06-004",
+  "name": "L2 Regularization Ablation",
+  "purpose": "Quantify effect of weight decay penalty (lambda = 0.01) on preventing weight magnitude explosion and improving validation loss.",
+  "dataset": {
+    "name": "TwoMoons",
+    "samples": 300,
+    "noise": 0.20,
+    "generation_seed": 42
+  },
+  "split": {
+    "train_ratio": 0.60,
+    "val_ratio": 0.20,
+    "test_ratio": 0.20,
+    "split_seed": 12345
+  },
+  "architecture": [2, 12, 6, 1],
+  "optimizer": "Momentum",
+  "learning_rate": 0.03,
+  "momentum": 0.90,
+  "epochs": 300,
+  "candidates": [
+    {
+      "name": "NoRegularization",
+      "lambda": 0.0
+    },
+    {
+      "name": "L2Regularization",
+      "lambda": 0.01
+    }
+  ]
+}

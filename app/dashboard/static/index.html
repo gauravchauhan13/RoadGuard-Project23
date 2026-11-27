@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadGuard — Municipal Pavement Assessment Platform</title>
+    <!-- Modern typography & Leaflet CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-badge">RG</div>
+                <div class="brand-title">
+                    <h2>RoadGuard</h2>
+                    <span>Municipal Assessment</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-tab="analyze-image">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <span>Analyze Image</span>
+                </button>
+                <button class="nav-item" data-tab="analyze-video">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+                    <span>Video & GPS</span>
+                </button>
+                <button class="nav-item" data-tab="map-view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                    <span>Locations Map</span>
+                </button>
+                <button class="nav-item" data-tab="maintenance">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                    <span>Work Orders</span>
+                </button>
+                <button class="nav-item" data-tab="analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span>Analytics</span>
+                </button>
+                <button class="nav-item" data-tab="history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>Sessions</span>
+                </button>
+                <button class="nav-item" data-tab="governance">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>Limits & Rules</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Backend Active (C++20)</span>
+                </div>
+                <div class="model-tags">
+                    <span class="badge badge-accent">E08 Ensemble</span>
+                    <span class="badge badge-subtle">GoogLeNet</span>
+                    <span class="badge badge-subtle">U-Net</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Canvas -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-breadcrumb">
+                    <span class="crumb-root">RoadGuard Platform</span>
+                    <span class="crumb-separator">/</span>
+                    <span class="crumb-current" id="current-view-title">Overview</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" id="btn-refresh-data">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        Refresh
+                    </button>
+                    <button class="btn btn-accent" id="btn-quick-inspect">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        New Inspection
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: OVERVIEW -->
+            <section class="tab-pane active" id="pane-overview">
+                <!-- KPI Metric Cards Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Total Unique Defects</span>
+                            <span class="metric-pill pill-lime">Audited</span>
+                        </div>
+                        <div class="metric-value" id="stat-total-events">0</div>
+                        <div class="metric-footer">Across all inspection sessions</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Critical Work Orders</span>
+                            <span class="metric-pill pill-danger" id="pill-crit-count">0</span>
+                        </div>
+                        <div class="metric-value text-danger" id="stat-critical-events">0</div>
+                        <div class="metric-footer">Urgent intervention required</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Potholes Identified (D40)</span>
+                            <span class="metric-pill pill-warning">Structural</span>
+                        </div>
+                        <div class="metric-value" id="stat-potholes">0</div>
+                        <div class="metric-footer">High road-hazard coefficient</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-label">Avg Municipal Severity</span>
+                            <span class="metric-pill pill-info">Index / 100</span>
+                        </div>
+                        <div class="metric-value" id="stat-avg-severity">0.0</div>
+                        <div class="metric-footer">Severity Engine composite</div>
+                    </div>
+                </div>
+
+                <!-- Recent Sessions & High Priority Defects Split -->
+                <div class="content-split">
+                    <div class="panel-card flex-2">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>High-Priority Maintenance Queue</h3>
+                                <p>Automated dispatch recommendations ranked by urgency</p>
+                            </div>
+                            <button class="btn btn-sm btn-subtle" onclick="switchTab('maintenance')">View All</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="table-overview-priority">
+                                <thead>
+                                    <tr>
+                                        <th>Event ID</th>
+                                        <th>Distress Class</th>
+                                        <th>Severity</th>
+                                        <th>Priority</th>
+                                        <th>Observations</th>
+                                        <th>GPS Location</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="7" class="text-center text-muted">Loading maintenance queue...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel-card flex-1">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Recent Inspections</h3>
+                                <p>Ingested media sessions</p>
+                            </div>
+                            <button class="btn btn-sm btn-subtle" onclick="switchTab('history')">History</button>
+                        </div>
+                        <div class="session-list" id="overview-session-list">
+                            <div class="text-muted text-center py-4">Loading sessions...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ANALYZE IMAGE -->
+            <section class="tab-pane" id="pane-analyze-image">
+                <div class="content-split">
+                    <!-- Upload & Control Form -->
+                    <div class="panel-card flex-1">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Still Road Image Assessment</h3>
+                                <p>Run full E08 + GoogLeNet + U-Net + Severity Pipeline</p>
+                            </div>
+                        </div>
+
+                        <form id="form-image-analyze" class="form-vertical">
+                            <div class="drop-zone" id="image-drop-zone">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                <p class="drop-text">Drag & drop road JPEG/PNG image here or <strong>Browse</strong></p>
+                                <span class="drop-subtext">Supports RDD2022 format images up to 10MB</span>
+                                <input type="file" id="input-image-file" accept="image/jpeg,image/png" style="display: none;">
+                            </div>
+                            <div id="selected-file-info" class="file-pill" style="display: none;">
+                                <span id="selected-file-name">filename.jpg</span>
+                                <button type="button" class="btn-clear" id="btn-clear-image">&times;</button>
+                            </div>
+
+                            <div class="form-group">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                    <label for="input-conf-threshold" style="margin-bottom:0;">Display / Operating Confidence Filter: <span id="conf-val-label">0.20</span></label>
+                                    <button type="button" class="btn btn-xs btn-subtle" id="btn-reset-conf-image">Reset to default (0.20)</button>
+                                </div>
+                                <input type="range" id="input-conf-threshold" min="0.10" max="0.90" step="0.05" value="0.20">
+                                <span class="form-hint" style="display:block; font-size:11px; color:#64748B; margin-top:4px;">
+                                    Controls interactive UI display & tracking sensitivity. Frozen benchmark evaluation remains strictly at 0.50 IoU / default thresholds.
+                                </span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label for="input-lat">Latitude (Optional)</label>
+                                    <input type="number" id="input-lat" step="0.000001" placeholder="e.g. 37.774900">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label for="input-lon">Longitude (Optional)</label>
+                                    <input type="number" id="input-lon" step="0.000001" placeholder="e.g. -122.419400">
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 12px; display: flex; justify-content: flex-end;">
+                                <button type="button" class="btn btn-xs btn-subtle" id="btn-use-current-loc">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:3px;"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                                    Use Current Location
+                                </button>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent btn-block" id="btn-submit-image">
+                                Execute Pipeline Analysis
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Analysis Output Viewer -->
+                    <div class="panel-card flex-2" id="image-results-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Inspection Results</h3>
+                                <p id="result-status-text">Select an image to start analysis</p>
+                            </div>
+                            <div class="header-badges" id="result-badges" style="display: none;">
+                                <span class="badge badge-accent" id="badge-router-specialist">Router: E01</span>
+                                <span class="badge badge-subtle" id="badge-total-latency">Latency: -- ms</span>
+                            </div>
+                        </div>
+
+                        <div class="image-viewer-container" id="viewer-container">
+                            <div class="empty-state" id="image-empty-state">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                <h4>No Inspection Loaded</h4>
+                                <p>Upload a road image to preview bounding boxes, GoogLeNet classifications, and U-Net segmentations.</p>
+                            </div>
+                            <div class="image-preview-wrapper" id="preview-wrapper" style="display: none;">
+                                <img id="annotated-image-element" src="" alt="Annotated Inspection Result">
+                            </div>
+                        </div>
+
+                        <!-- Detected Events Detail List -->
+                        <div class="defect-cards-list" id="image-defect-cards" style="display: none;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ANALYZE VIDEO & GPS -->
+            <section class="tab-pane" id="pane-analyze-video">
+                <div class="content-split">
+                    <!-- Video Upload Form -->
+                    <div class="panel-card flex-1">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Video Ingestion & Tracking</h3>
+                                <p>Temporal deduplication across moving camera frames</p>
+                            </div>
+                        </div>
+
+                        <form id="form-video-analyze" class="form-vertical">
+                            <div class="form-group">
+                                <label>Video File (MP4 / AVI)</label>
+                                <input type="file" id="input-video-file" accept="video/mp4,video/avi" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Synchronized GPS Telemetry (CSV / NMEA)</label>
+                                <input type="file" id="input-gps-file" accept=".csv,.nmea,.log" class="form-control">
+                                <span class="form-hint">Matches timestamps with geodesic interpolation</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-analysis-fps">Analysis Sampling FPS: <span id="fps-val-label">2.0 FPS</span></label>
+                                <input type="range" id="input-analysis-fps" min="0.5" max="5.0" step="0.5" value="2.0">
+                                <span class="form-hint">Controls CPU throughput vs frame density</span>
+                            </div>
+
+                            <div class="form-group">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                    <label for="input-video-conf-threshold" style="margin-bottom:0;">Display / Operating Confidence Filter: <span id="video-conf-val-label">0.20</span></label>
+                                    <button type="button" class="btn btn-xs btn-subtle" id="btn-reset-conf-video">Reset to default (0.20)</button>
+                                </div>
+                                <input type="range" id="input-video-conf-threshold" min="0.10" max="0.90" step="0.05" value="0.20">
+                                <span class="form-hint" style="display:block; font-size:11px; color:#64748B; margin-top:4px;">
+                                    Controls interactive tracking sensitivity. Frozen benchmark evaluation remains strictly unchanged.
+                                </span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="select-routing-mode">Routing Mode</label>
+                                <select id="select-routing-mode" class="form-control select-sm">
+                                    <option value="benchmark" selected>Benchmark Frozen E08 (Frame Selection)</option>
+                                    <option value="fusion">Production Fusion (E01 Cracks + E07-R1 Potholes)</option>
+                                </select>
+                                <span class="form-hint" style="display:block; font-size:11px; color:#64748B; margin-top:4px;">
+                                    Benchmark mode preserves strict E08 evaluation. Fusion mode merges specialist strengths with class-aware NMS.
+                                </span>
+                            </div>
+
+                            <div class="quick-sample-box">
+                                <h4>Load Built-in Demo Sequence:</h4>
+                                <p>Standard road test sequence (480 frames @ 24fps with pothole distress)</p>
+                                <button type="button" class="btn btn-sm btn-subtle" id="btn-load-demo-video">
+                                    Load Synthetic Demo Fixture
+                                </button>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent btn-block" id="btn-submit-video">
+                                Run Temporal Video Pipeline
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Video Result Viewer -->
+                    <div class="panel-card flex-2">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Tracked Inspection Stream</h3>
+                                <p id="video-result-subtitle">Annotated stream with telemetry HUD overlay</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" id="chk-diagnostic-overlay" style="cursor: pointer;">
+                                <label for="chk-diagnostic-overlay" style="font-size: 11.5px; color: #475569; cursor: pointer; user-select:none;">Diagnostic Overlay</label>
+                            </div>
+                        </div>
+
+                        <!-- Live Progress Tracking Panel -->
+                        <div id="video-progress-container" style="display: none; padding: 14px 16px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 16px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                                <strong id="video-progress-status" style="font-size: 13px; color: #0F172A;">Analyzing Video Frames...</strong>
+                                <span id="video-progress-pct" style="font-weight: 700; color: #2563EB;">0%</span>
+                            </div>
+                            <div style="width: 100%; height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">
+                                <div id="video-progress-bar" style="width: 0%; height: 100%; background: #2563EB; transition: width 0.3s ease;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748B;">
+                                <span id="video-progress-frames">Frame: 0 / 0</span>
+                                <span id="video-progress-fps">Speed: -- FPS</span>
+                                <span id="video-progress-eta">ETA: -- s</span>
+                                <span id="video-progress-events">Unique Events: 0</span>
+                            </div>
+                        </div>
+
+                        <div class="video-player-frame" id="video-player-container">
+                            <div class="empty-state" id="video-empty-state">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+                                <h4>No Video Processed</h4>
+                                <p>Process a video stream to view deduplicated multi-frame defect tracks.</p>
+                            </div>
+                            <video id="annotated-video-element" controls playsinline style="display: none; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; background: #000;"></video>
+                        </div>
+                        
+                        <!-- Video Playback & Download Toolbar (Separated Cleanly Below Player) -->
+                        <div id="video-playback-toolbar" style="display: none; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 16px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0;">
+                            <div id="video-meta-info" style="font-size: 12.5px; color: #475569; display: flex; gap: 16px; align-items: center;">
+                                <span id="video-meta-codec"><strong>Codec:</strong> H.264/AVC</span>
+                                <span id="video-meta-duration"><strong>Duration:</strong> --</span>
+                                <span id="video-meta-fps"><strong>FPS:</strong> --</span>
+                            </div>
+                            <div id="video-actions-bar" style="display: flex; gap: 10px;">
+                                <a id="btn-open-annotated-video" target="_blank" href="#" class="btn btn-sm btn-subtle">Open in New Tab</a>
+                                <a id="btn-download-annotated-video" download href="#" class="btn btn-sm btn-outline">Download Annotated Video</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Error fallback message -->
+                        <div id="video-playback-error" style="display: none; margin-top: 12px; padding: 12px 16px; background: #FEF2F2; border: 1px solid #F87171; border-radius: 8px; color: #991B1B; font-size: 12.5px;">
+                            <strong>Playback Notice:</strong> <span id="video-error-text">Analysis completed, but inline browser playback failed. Please use "Download" or "Open in New Tab" above.</span>
+                        </div>
+
+                        <!-- Deduplicated Tracks Table -->
+                        <div class="table-container mt-4" id="video-tracks-container" style="display: none;">
+                            <h4>Unique Deduplicated Events Identified:</h4>
+                            <table class="data-table" id="table-video-tracks">
+                                <thead>
+                                    <tr>
+                                        <th>Track ID</th>
+                                        <th>Class</th>
+                                        <th>Obs. Count</th>
+                                        <th>Peak Conf</th>
+                                        <th>Peak Sev</th>
+                                        <th>Priority</th>
+                                        <th>GPS Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LOCATIONS MAP -->
+            <section class="tab-pane" id="pane-map-view">
+                <div class="panel-card full-height-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Municipal Defect Geolocation Map</h3>
+                            <p>Spatial distribution of detected pavement distress with vehicle route breadcrumbs</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn btn-xs btn-outline" id="btn-my-location" style="display: inline-flex; align-items: center; gap: 5px;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+                                My Location
+                            </button>
+                            <div class="map-legend">
+                                <span class="legend-item"><span class="dot dot-danger"></span> Critical</span>
+                                <span class="legend-item"><span class="dot dot-warning"></span> High</span>
+                                <span class="legend-item"><span class="dot dot-info"></span> Medium / Low</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="map-location-status" style="display: none; padding: 6px 12px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; font-size: 11.5px; color: #1E40AF; margin-bottom: 10px;"></div>
+                    <div id="municipal-leaflet-map" style="height: 600px; width: 100%; border-radius: 16px;"></div>
+                </div>
+            </section>
+
+            <!-- TAB 5: MAINTENANCE QUEUE -->
+            <section class="tab-pane" id="pane-maintenance">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Municipal Work-Order Management</h3>
+                            <p>Priority-ranked road maintenance dispatch records</p>
+                        </div>
+                        <div class="table-filters">
+                            <select id="filter-work-order-status" class="form-control select-sm">
+                                <option value="ALL">All Statuses</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="SCHEDULED">Scheduled</option>
+                                <option value="DISPATCHED">Dispatched</option>
+                                <option value="COMPLETED">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="table-full-work-orders">
+                            <thead>
+                                <tr>
+                                    <th>Work Order ID</th>
+                                    <th>Distress Type</th>
+                                    <th>Severity Score</th>
+                                    <th>Priority</th>
+                                    <th>Max Confidence</th>
+                                    <th>Observations</th>
+                                    <th>Coordinates</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="9" class="text-center text-muted">Loading work orders...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: ANALYTICS -->
+            <section class="tab-pane" id="pane-analytics">
+                <div class="content-split">
+                    <div class="panel-card flex-1">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Defect Distribution by Class</h3>
+                                <p>Longitudinal cracks, transverse cracks, alligator cracks, potholes</p>
+                            </div>
+                        </div>
+                        <div class="distribution-bars" id="analytics-class-bars">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="panel-card flex-1">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <h3>Maintenance Priority Breakdown</h3>
+                                <p>Proportion of Critical, High, Medium, Low urgencies</p>
+                            </div>
+                        </div>
+                        <div class="distribution-bars" id="analytics-priority-bars">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: HISTORY & SESSIONS -->
+            <section class="tab-pane" id="pane-history">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Inspection History</h3>
+                            <p>Archived image and video assessment sessions</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="table-history-sessions">
+                            <thead>
+                                <tr>
+                                    <th>Session ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Media</th>
+                                    <th>Frames</th>
+                                    <th>Unique Defects</th>
+                                    <th>Critical</th>
+                                    <th>Avg Severity</th>
+                                    <th>Downloads</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="8" class="text-center text-muted">Loading history...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: GOVERNANCE & RESPONSIBLE USE -->
+            <section class="tab-pane" id="pane-governance">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Scientific Integrity, System Boundaries & Responsible Use</h3>
+                            <p>Formal operational rules governing model boundaries, datasets, and municipal limitations</p>
+                        </div>
+                    </div>
+
+                    <div class="governance-grid">
+                        <div class="gov-card">
+                            <div class="gov-icon pill-warning">1</div>
+                            <h4>Longitudinal Deterioration Boundary (LSTM)</h4>
+                            <p>
+                                The P23-SEQ-01 LSTM deterioration model requires multi-period longitudinal inspection histories 
+                                (semi-annual / annual observations). Video frames from an inspection vehicle do <strong>NOT</strong> 
+                                constitute longitudinal temporal progression. The system strictly forbids feeding video frame sequences 
+                                into the LSTM deterioration forecaster.
+                            </p>
+                        </div>
+
+                        <div class="gov-card">
+                            <div class="gov-icon pill-info">2</div>
+                            <h4>Synthetic Generative Data Isolation (VAE)</h4>
+                            <p>
+                                The P23-VAE generative model was developed strictly for defect synthesis research and latent-space 
+                                organization visualization. Synthetic defect patches generated by the VAE are strictly isolated from 
+                                the production detection, classification, and segmentation pipelines.
+                            </p>
+                        </div>
+
+                        <div class="gov-card">
+                            <div class="gov-icon pill-lime">3</div>
+                            <h4>Frozen Model Policy</h4>
+                            <p>
+                                All production models (RoadGuard-E08 YOLO detector ensemble, P23-CLS-02 GoogLeNet classifier, and 
+                                P23-SEG-01 U-Net segmenter) are frozen. Zero parameter updates, fine-tuning, or threshold drift 
+                                (U-Net threshold fixed at 0.50) are permitted during municipal inference.
+                            </p>
+                        </div>
+
+                        <div class="gov-card">
+                            <div class="gov-icon pill-subtle">4</div>
+                            <h4>Geospatial & Field Data Disclosure</h4>
+                            <p>
+                                Public benchmarks (RDD2022, DeepCrack) do not contain authentic continuous municipal field telemetry. 
+                                Demonstrations in this platform utilize simulated GPS telemetry synchronized via geodesic Haversine 
+                                interpolation. In field deployments, RTK-enabled GPS receivers must be integrated.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

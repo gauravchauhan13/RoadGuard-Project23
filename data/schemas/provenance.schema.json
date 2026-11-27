@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://roadguard.project23.org/schemas/provenance.schema.json",
+  "title": "RoadGuard Data Provenance Schema",
+  "description": "Tracks legal provenance, origin metadata, licensing constraints, and derivation lineage for ingested datasets.",
+  "type": "object",
+  "required": [
+    "provenance_id",
+    "source_name",
+    "acquisition_method",
+    "license_name",
+    "license_status",
+    "allowed_usage",
+    "annotation_origin"
+  ],
+  "properties": {
+    "provenance_id": {
+      "type": "string",
+      "description": "Unique identifier for this provenance record (e.g. PROV-RDD2022-IN, PROV-HRP4K)."
+    },
+    "source_name": {
+      "type": "string",
+      "description": "Official institutional or repository name of the dataset source."
+    },
+    "source_url": {
+      "type": ["string", "null"],
+      "description": "Official persistent URL, DOI, or repository address where known; null if local/confidential."
+    },
+    "acquisition_method": {
+      "type": "string",
+      "enum": ["PUBLIC_BENCHMARK", "DIRECT_COLLECTION", "MUNICIPAL_PARTNER_TRANSFER", "RESEARCH_ARCHIVE", "SYNTHETIC_GENERATION"],
+      "description": "Mechanism by which the data was obtained."
+    },
+    "original_asset_namespace": {
+      "type": ["string", "null"],
+      "description": "Original naming scheme or path structure used by the upstream distributor."
+    },
+    "acquisition_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "ISO 8601 date when data was acquired or imported into the project."
+    },
+    "license_name": {
+      "type": "string",
+      "description": "Official license name (e.g., CC BY-SA 4.0, MIT, Municipal Data Agreement, or UNKNOWN)."
+    },
+    "license_status": {
+      "type": "string",
+      "enum": ["LICENSE_VERIFIED", "LICENSE_PARTIAL", "LICENSE_UNKNOWN"],
+      "description": "Current verification state of licensing terms in local workspace evidence."
+    },
+    "license_evidence_reference": {
+      "type": ["string", "null"],
+      "description": "Local file path or persistent documentation citation verifying license terms."
+    },
+    "allowed_usage": {
+      "type": "string",
+      "enum": ["RESEARCH_ONLY", "COMMERCIAL_AND_RESEARCH", "MUNICIPAL_OPERATIONAL_ONLY", "RESTRICTED_EVALUATION", "VERIFICATION_REQUIRED"],
+      "description": "Permitted utilization scope under current verified licensing."
+    },
+    "modifications_applied": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Transformations applied to raw upstream assets (e.g., resizing, format conversion, relabeling, clipping)."
+    },
+    "derived_artifacts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Downstream files or models derived from this source asset (e.g. YOLO checkpoints, test subsets)."
+    },
+    "annotation_origin": {
+      "type": "string",
+      "enum": ["UPSTREAM_AUTHOR_PROVIDED", "HUMAN_EXPERT_VERIFIED", "SYNTHETIC_GENERATION", "MODEL_ASSISTED_PREANNOTATION"],
+      "description": "Authoritative origin of associated labels."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Legal or operational notes concerning provenance and redistribution."
+    }
+  },
+  "additionalProperties": false
+}

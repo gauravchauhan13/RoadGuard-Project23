@@ -1,0 +1,98 @@
+{
+  "experiment": "E08",
+  "stage": "FINAL_LOCKED_TEST_SCORING",
+  "pretest_router": {
+    "feature": "delta_D40_max",
+    "threshold": 0.05,
+    "changed_after_test": false
+  },
+  "test": {
+    "RDD": 715,
+    "HRP4K": 900,
+    "combined": 1615,
+    "boxes": 1581
+  },
+  "results": [
+    {
+      "model": "E01",
+      "domain": "COMBINED",
+      "classes_evaluated": 4,
+      "mAP50": 0.4575263508402698,
+      "mAP50_95": 0.24563531566381236
+    },
+    {
+      "model": "E01",
+      "domain": "RDD2022_INDIA",
+      "classes_evaluated": 4,
+      "mAP50": 0.6373318080170969,
+      "mAP50_95": 0.3358240065984916
+    },
+    {
+      "model": "E01",
+      "domain": "HRP4K",
+      "classes_evaluated": 1,
+      "mAP50": 0.006977590904193703,
+      "mAP50_95": 0.002077056921186661
+    },
+    {
+      "model": "E07-R1",
+      "domain": "COMBINED",
+      "classes_evaluated": 4,
+      "mAP50": 0.3643227525128757,
+      "mAP50_95": 0.1622430539030009
+    },
+    {
+      "model": "E07-R1",
+      "domain": "RDD2022_INDIA",
+      "classes_evaluated": 4,
+      "mAP50": 0.3656749526627016,
+      "mAP50_95": 0.14544909155081753
+    },
+    {
+      "model": "E07-R1",
+      "domain": "HRP4K",
+      "classes_evaluated": 1,
+      "mAP50": 0.4536645820119357,
+      "mAP50_95": 0.24978532457188574
+    },
+    {
+      "model": "E08",
+      "domain": "COMBINED",
+      "classes_evaluated": 4,
+      "mAP50": 0.5439508250835028,
+      "mAP50_95": 0.2925049633811493
+    },
+    {
+      "model": "E08",
+      "domain": "RDD2022_INDIA",
+      "classes_evaluated": 4,
+      "mAP50": 0.6104209984343267,
+      "mAP50_95": 0.32141276143112824
+    },
+    {
+      "model": "E08",
+      "domain": "HRP4K",
+      "classes_evaluated": 1,
+      "mAP50": 0.4073088903387972,
+      "mAP50_95": 0.22637636811331738
+    }
+  ],
+  "combined_mAP50_95": {
+    "E01": 0.24563531566381236,
+    "E07-R1": 0.1622430539030009,
+    "E08": 0.2925049633811493
+  },
+  "E08_gain": {
+    "vs_E01_absolute": 0.046869647717336926,
+    "vs_E01_relative_percent": 19.080989063268433,
+    "vs_E07_absolute": 0.1302619094781484,
+    "vs_E07_relative_percent": 80.28812719219842
+  },
+  "winner": "E08",
+  "scientific_policy": {
+    "test_used_once": true,
+    "post_test_tuning": false,
+    "router_changed": false,
+    "models_changed": false
+  }
+}

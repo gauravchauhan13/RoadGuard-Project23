@@ -1,0 +1,47 @@
+{
+  "dataset_id": "P23-CLS-v1",
+  "dataset_version": "1.0.0-frozen",
+  "manifest_path": "data/manifests/P23_CLS_V1_FROZEN_MANIFEST.csv",
+  "manifest_sha256": "6c4ccb292597241f99dccbf442617b1fe2d6e66501e9ab594ea87b2baae95ec9",
+  "formulation": "OBJECT_CROP_CLASSIFICATION",
+  "padding_policy": "0pct_original_bbox_boundary_clamped",
+  "minimum_crop_size": "4x4",
+  "total_source_images_eligible": 2717,
+  "total_crops": 5824,
+  "quarantined_historical_test_images": 1237,
+  "split_counts": {
+    "train": {
+      "source_images": 2038,
+      "crops": 4327,
+      "per_class": {
+        "D40": 2013,
+        "D20": 1301,
+        "D00": 970,
+        "D10": 43
+      }
+    },
+    "val": {
+      "source_images": 339,
+      "crops": 722,
+      "per_class": {
+        "D40": 342,
+        "D20": 205,
+        "D00": 168,
+        "D10": 7
+      }
+    },
+    "test": {
+      "source_images": 340,
+      "crops": 775,
+      "per_class": {
+        "D40": 368,
+        "D20": 214,
+        "D00": 186,
+        "D10": 7
+      }
+    }
+  },
+  "split_seed": 42,
+  "split_policy": "deterministic_group_stratified_by_parent_image",
+  "excluded_invalid_boxes": 0
+}

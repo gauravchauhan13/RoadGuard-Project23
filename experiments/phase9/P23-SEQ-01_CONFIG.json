@@ -1,0 +1,58 @@
+{
+  "experiment_id": "P23-SEQ-01",
+  "phase": "Phase 9.3",
+  "task": "Pavement Deterioration Forecasting",
+  "model_type": "First-Principles Canonical C++20 LSTM",
+  "dataset": {
+    "dataset_id": "P23-SEQ-DETERIORATION-V1",
+    "dataset_path": "data/sequence/pavement_deterioration_dataset.csv",
+    "manifest_sha256": "4dc722a2c606d22d35878ba6391db7e8a56dbd6c0d822bf6d699b0ccdc4611c5",
+    "classification": "SYNTHETIC_SIMULATION_BASED_RESEARCH_DATA",
+    "split_policy": "by_segment_id",
+    "split_counts": {
+      "train_segments": 700,
+      "val_segments": 150,
+      "test_segments": 150,
+      "train_windows": 2100,
+      "val_windows": 450,
+      "test_windows": 450
+    }
+  },
+  "architecture": {
+    "input_dimension": 3,
+    "input_features": [
+      "pci_normalized",
+      "traffic_load_index",
+      "weather_exposure_index"
+    ],
+    "hidden_dimension": 16,
+    "sequence_length": 6,
+    "forecast_horizon": 4,
+    "gates": {
+      "forget_gate": "Sigmoid",
+      "input_gate": "Sigmoid",
+      "candidate_state": "Tanh",
+      "output_gate": "Sigmoid"
+    },
+    "projection_head": "Dense(16 -> 4)",
+    "total_parameters": 1348
+  },
+  "training_hyperparameters": {
+    "random_seed": 42,
+    "loss_function": "MSE",
+    "optimizer": "Mini-Batch SGD with Gradient Clipping",
+    "learning_rate": 0.025,
+    "batch_size": 32,
+    "gradient_clip_norm": 5.0,
+    "weight_decay": 0.0001,
+    "max_epochs": 60,
+    "model_selection_metric": "val_pci_mae",
+    "acceptance_target_pci_mae": 5.0
+  },
+  "governance": {
+    "test_partition_policy": "ONE_TIME_HELD_OUT_EVALUATION",
+    "test_retuning_policy": "STRICTLY_PROHIBITED",
+    "scientific_limitation": "Evaluated on Project 23 synthetic pavement deterioration simulation. Real longitudinal municipal field survey data remains required for production deployment."
+  }
+}
+

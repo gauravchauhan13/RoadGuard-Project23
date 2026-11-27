@@ -1,0 +1,62 @@
+{
+  "experiment_id": "P23-VAE-01",
+  "phase": "Phase 9.4",
+  "task": "Generative Defect Augmentation and 2D Latent Space Organization",
+  "model_type": "First-Principles Canonical C++20 Variational Autoencoder (VAE)",
+  "dataset": {
+    "dataset_id": "P23-VAE-AUGMENTATION-DATASET-V1",
+    "dataset_manifest": "data/vae/manifest.json",
+    "provenance": {
+      "source": "Governed RDD2022 India defect crops",
+      "source_manifest": "data/manifests/P23_CLS_V1_FROZEN_MANIFEST.csv",
+      "train_samples": 4327,
+      "val_samples": 722,
+      "test_samples_used": 0,
+      "quarantine_guarantee": "ZERO contamination from locked-test partition. All 775 classification test crops quarantined."
+    },
+    "preprocessing": {
+      "channels": 1,
+      "width": 32,
+      "height": 32,
+      "flattened_dimension": 1024,
+      "normalization": "[0.0, 1.0]",
+      "classes": ["D00", "D10", "D20", "D40"]
+    }
+  },
+  "architecture": {
+    "input_dimension": 1024,
+    "encoder_layers": [
+      {"name": "dense_e1", "in": 1024, "out": 128, "activation": "Tanh"},
+      {"name": "dense_e2", "in": 128, "out": 32, "activation": "Tanh"}
+    ],
+    "latent_heads": [
+      {"name": "head_mu", "in": 32, "out": 2, "activation": "Linear"},
+      {"name": "head_logvar", "in": 32, "out": 2, "activation": "Linear"}
+    ],
+    "latent_dimension": 2,
+    "reparameterization": "z = mu + exp(0.5 * logvar) * eps",
+    "decoder_layers": [
+      {"name": "dense_d1", "in": 2, "out": 32, "activation": "Tanh"},
+      {"name": "dense_d2", "in": 32, "out": 128, "activation": "Tanh"},
+      {"name": "dense_d3", "in": 128, "out": 1024, "activation": "Sigmoid"}
+    ],
+    "total_parameters": 271876
+  },
+  "training_hyperparameters": {
+    "random_seed": 42,
+    "loss_formulation": "total_loss = recon_mse + beta * kl_divergence",
+    "beta": 0.001,
+    "optimizer": "First-Principles Adam with Gradient Clipping",
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "gradient_clip_norm": 5.0,
+    "weight_decay": 0.00001,
+    "max_epochs": 40,
+    "model_selection_metric": "val_total_loss"
+  },
+  "scientific_limitations": {
+    "authenticity": "Synthetic patches are research augmentation artifacts and do not guarantee physical field validity.",
+    "latent_space": "Unsupervised latent representation; overlapping clusters reflect shared visual texture characteristics.",
+    "benchmark_isolation": "Synthetic augmentations must NEVER be injected into frozen benchmark evaluation sets."
+  }
+}

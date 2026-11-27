@@ -1,0 +1,33 @@
+{
+  "dataset_name": "RDD2022_INDIA",
+  "dataset_version": "P23_RDD2022_INDIA_SOURCE_v1",
+  "source_type": "PUBLIC_BENCHMARK_CRDDC2022",
+  "source_archive": "data/archives/rdd2022_india/raw/21431547/RDD2022_released_through_CRDDC2022.zip",
+  "source_archive_sha256": "ac11983c7c828a4e53ff8a0fd5411bf4e2bafe6bd554789dacdb69cad0e20ea6",
+  "creation_timestamp_utc": "2026-11-21T14:15:00Z",
+  "raw_counts": {
+    "train_images": 7706,
+    "train_xml_annotations": 7706,
+    "unlabeled_test_images": 1959,
+    "total_raw_images": 9665
+  },
+  "target_taxonomy": {
+    "D00": "Longitudinal Crack",
+    "D10": "Transverse Crack",
+    "D20": "Alligator Crack",
+    "D40": "Pothole"
+  },
+  "taxonomy_match_with_e08": "MATCH",
+  "processed_materialization": {
+    "total_processed_samples": 7145,
+    "train_samples": 4885,
+    "val_samples": 1115,
+    "test_samples": 1145,
+    "excluded_non_target_samples": 561
+  },
+  "classification_formulation_recommendation": "OBJECT_CROP_CLASSIFICATION",
+  "e08_locked_test_quarantine_policy": "ALL_1145_HISTORICAL_TEST_SAMPLES_QUARANTINED",
+  "provenance_status": "VERIFIED_OFFICIAL_CRDDC2022",
+  "license_status": "CC_BY_SA_4_0",
+  "audit_status": "AUDITED_TRAINING_READINESS_FROZEN"
+}

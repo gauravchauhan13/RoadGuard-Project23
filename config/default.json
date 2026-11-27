@@ -1,0 +1,19 @@
+{
+  "application": {
+    "name": "Urban RoadGuard — Project 23",
+    "version": "0.2.0-phase2",
+    "environment": "development"
+  },
+  "logging": {
+    "level": "INFO",
+    "console_output": true,
+    "file_output": true,
+    "log_file": "outputs/roadguard.log"
+  },
+  "paths": {
+    "output_directory": "outputs",
+    "models_directory": "models",
+    "data_directory": "data"
+  },
+  "_note": "This file specifies default application-level parameters. Frozen RoadGuard E08 detection parameters reside exclusively in Project23_RoadGuard_E08_Frozen/config/e08_frozen_config.json and are scientifically immutable."
+}

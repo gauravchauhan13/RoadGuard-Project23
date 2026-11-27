@@ -1,0 +1,31 @@
+{
+  "dataset_id": "P23-SEG-v1",
+  "task": "Road Damage Semantic Segmentation",
+  "target_labels": ["background", "pothole_defect", "crack_defect"],
+  "intended_architecture": "U-Net / FCN-ResNet50 Baseline",
+  "candidate_sources": [
+    {
+      "source_name": "CrackForest Dataset (CFD)",
+      "official_url": "https://github.com/cuilimeng/CrackForest-dataset",
+      "license": "Academic Research Use / BSD-compatible",
+      "provenance": "Urban road surface images collected via smartphone in Beijing, China",
+      "annotation_type": "Pixel-level binary semantic segmentation masks (ground truth polygons)",
+      "road_domain_relevance": "Urban municipal asphalt road surface cracks with complex illumination, shadows, and oil stains",
+      "compatibility": "Defect boundary delineation for linear distress; does not separate alligator vs longitudinal cracks",
+      "limitations": "Small sample size (118 annotated frames); primarily crack-focused rather than deep potholes"
+    },
+    {
+      "source_name": "DeepCrack Dataset",
+      "official_url": "https://github.com/yhlscut/DeepCrack",
+      "license": "Open Academic Use",
+      "provenance": "South China University of Technology multi-scale crack dataset",
+      "annotation_type": "Pixel-level human-annotated binary masks (537 RGB images)",
+      "road_domain_relevance": "Pavement, road surfaces, and infrastructure defect segmentation",
+      "compatibility": "High-fidelity ground-truth defect boundaries",
+      "limitations": "Binary segmentation only; lacks municipal multi-class damage categorization"
+    }
+  ],
+  "acquisition_status": "BLOCKED",
+  "blocker_reason": "Sandbox environment is network-isolated. No pixel-level mask files exist in workspace. Procedural rule strictly forbids deriving pseudo-masks from bounding boxes.",
+  "hard_data_gate_verdict": "DATA_ACQUISITION_REQUIRED"
+}

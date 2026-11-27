@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://roadguard.project23.org/schemas/gps.schema.json",
+  "title": "RoadGuard Geospatial Telemetry Schema",
+  "description": "Defines GPS coordinate contracts, coordinate reference system, synchronization parameters, and error bounds for road assessment media.",
+  "type": "object",
+  "required": [
+    "crs",
+    "latitude",
+    "longitude",
+    "location_source",
+    "timestamp_utc"
+  ],
+  "properties": {
+    "crs": {
+      "type": "string",
+      "default": "EPSG:4326",
+      "description": "Coordinate Reference System identifier. Standard EPSG:4326 (WGS84 ellipsoidal coordinates) is required."
+    },
+    "latitude": {
+      "type": "number",
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "description": "WGS84 latitude in decimal degrees. Must strictly adhere to [-90.0, 90.0]."
+    },
+    "longitude": {
+      "type": "number",
+      "minimum": -180.0,
+      "maximum": 180.0,
+      "description": "WGS84 longitude in decimal degrees. Must strictly adhere to [-180.0, 180.0]."
+    },
+    "altitude_m": {
+      "type": ["number", "null"],
+      "description": "Height above mean sea level in meters, or null if unmeasured."
+    },
+    "horizontal_accuracy_m": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "description": "Estimated 95% confidence horizontal radius of uncertainty in meters. Values > 15m trigger degraded accuracy flag."
+    },
+    "heading_deg": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "maximum": 360.0,
+      "description": "Vehicle trajectory bearing in degrees clockwise from true north."
+    },
+    "speed_mps": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "description": "Ground speed in meters per second at time of capture."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of GPS receiver epoch."
+    },
+    "location_source": {
+      "type": "string",
+      "enum": ["EXIF", "NMEA_0183", "VIDEO_METADATA_STREAM", "CAN_BUS_TELEMETRY", "MANUAL_GIS_SURVEY", "NONE"],
+      "description": "Hardware or extraction source of positional fix."
+    },
+    "sync_offset_ms": {
+      "type": ["number", "null"],
+      "description": "Measured or estimated temporal offset in milliseconds between camera shutter and GPS epoch. Max acceptable tolerance: +/-250ms."
+    },
+    "quality_flag": {
+      "type": "string",
+      "enum": ["VALID", "DEGRADED_ACCURACY", "INTERPOLATED", "OUT_OF_BOUNDS", "MISSING"],
+      "description": "Validation assessment of the GPS coordinate pair."
+    }
+  },
+  "additionalProperties": false
+}

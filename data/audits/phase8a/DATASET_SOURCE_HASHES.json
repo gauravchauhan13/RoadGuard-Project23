@@ -1,0 +1,24 @@
+{
+  "RDD2022_INDIA": {
+    "source_archive": "data/archives/rdd2022_india/raw/21431547/RDD2022_released_through_CRDDC2022.zip",
+    "archive_sha256": "ac11983c7c828a4e53ff8a0fd5411bf4e2bafe6bd554789dacdb69cad0e20ea6",
+    "size_bytes": 529379384,
+    "metadata_files": {
+      "label_map.pbtxt": "34aa129543006846a6d0f56fb239b9b50ea14dc80908e90be182333c1b0b3222",
+      "Directory_Structure_CRDDC_RDD2022.txt": "fa2b5739f2502bdda2fcff58ec5b0d19bac8ccb877c1462628b57140c43205cf",
+      "conversion_manifest.csv": "74377da813cec5798e79e1b9140da680400679d68fd013efc93488f9d31bc685",
+      "class_map.json": "d1cda579cf5efc2c2d4037b433678d38dbb83e348ce3efde6b3247354622909f",
+      "data.yaml": "d5173951b4981c80d70a573d7f977c352f234de58921be1afc5035d599dd89b1"
+    }
+  },
+  "DEEPCRACK": {
+    "dataset_archive": "data/archives/deepcrack/dataset/DeepCrack.zip",
+    "dataset_archive_sha256": "ec3fc2bee3b71c2cc3c74739cbc51c97b77f78193d08ce3dda0e16d7d41bf585",
+    "size_bytes": 67708808,
+    "repository_archive": "data/archives/deepcrack/DeepCrack-master.zip",
+    "repository_archive_sha256": "1b9ba2d987fdee010b081d89bd787f865c045a4bf007e27b6f45880bc841c082",
+    "metadata_files": {
+      "README.md": "0023ae4330ea7f5380b37c20a156fbdde3d6fee7c72c7f6e029b572802d1eaa0"
+    }
+  }
+}

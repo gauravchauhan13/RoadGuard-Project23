@@ -1,0 +1,60 @@
+{
+  "system": "RoadGuard (Project 23)",
+  "release_identifier": "RoadGuard-0.2.0-rc2.1",
+  "release_name": "Project 23 Release Candidate 2.1 (Final Targeted Stabilization)",
+  "base_release": "RoadGuard-0.2.0-rc2",
+  "immutable_baseline": "RoadGuard-0.2.0-rc1",
+  "date": "2026-11-22T07:42:59.592986Z",
+  "closure_status": "RELEASE CANDIDATE 2.1",
+  "governance": {
+    "test_lock_status": "CLOSED",
+    "lstm_boundary": "Historical longitudinal sequence required; video frames strictly isolated",
+    "vae_boundary": "Augmentation research only; isolated from production inference",
+    "segmentation_boundary": "DeepCrack crack masks for D00/D10/D20; geometric cavity proxy for D40",
+    "model_weights": "Frozen E08, GoogLeNet, U-Net; zero retraining, zero fine-tuning, zero weight alterations"
+  },
+  "stabilization_fixes": {
+    "d40_unet_scientific_boundary": "U-Net crack segmentation completely skipped for D40 pothole cavities; assigned canonical NOT_APPLICABLE_POTHOLE with 0 affected crack pixels",
+    "footprint_proxy_presentation": "UI and exports present Footprint Proxy based on relative image area instead of U-Net crack area for D40",
+    "dense_scene_latency": "Latencies reduced from 12.8s to 1.3s (9.7x speedup) on dense multi-defect scenes",
+    "monotonic_video_progress": "Strict monotonic clamping in video progress polling"
+  },
+  "operating_profiles": {
+    "balanced_production_rc2": 0.2,
+    "balanced_production_rc1_mode": 0.2,
+    "high_recall_audit": 0.15
+  },
+  "benchmarks": {
+    "detection_e08": {
+      "mAP50": 0.5512,
+      "mAP50_95": 0.2925
+    },
+    "classification_googlenet": {
+      "val_macro_f1": 0.703403,
+      "locked_test_accuracy": 0.80129,
+      "locked_test_macro_f1": 0.62361
+    },
+    "segmentation_unet": {
+      "locked_test_global_iou": 0.70303,
+      "locked_test_dice": 0.825623,
+      "precision": 0.807792,
+      "recall": 0.844258,
+      "specificity": 0.990915,
+      "threshold": 0.5
+    }
+  },
+  "critical_artifacts_sha256": {
+    "models/deployment/detection/e01_best.onnx": "1b4cc91f6a7e609318b8acd9c7ce2fef2d1585b8cc65a9c5feaa309143100b61",
+    "models/deployment/detection/e07_r1_best.onnx": "257396db1be0834d5c74a2d401a25ad747484763b0ce5506ac21f3099c6325cd",
+    "models/deployment/classification/p23_cls_02_googlenet.onnx": "b8e5bc324a594133f8bd213d063350d36f66d389590ba6f088158d70d9fd7485",
+    "models/deployment/segmentation/p23_seg_01_unet.onnx": "5c92ca772e44d567eb8437d88e39e0a4f1a4385addedcb8dd1d33c6a3ef8c5aa",
+    "bin/roadguard_app.exe": "be5458f2339782f4208a7432da4ac357c55859383017de3f2d687dc9666c4a81",
+    "docs/RC2_1_FINAL_STABILIZATION.md": "17df4459217341969db680b824a8412af7a49fda03aead8d6bfa2c2c6b93626a",
+    "src/vision/pipeline.cpp": "9daa66d56130c07129053da5ba97478283b051a46ebed126337746099d0597af",
+    "src/vision/segmentation_adapter.cpp": "5d5a178e3124741df7a675b3dab4f0f0664faa30c150bdbde0af1d6cd5327497",
+    "src/evaluation/report_exporter.cpp": "a4dd2645dba89641007209607511c9115701877eb1072e0626019d159b98ef1c",
+    "scripts/video_processor.py": "e6805c339b1e25e0d327407a085c99b179b7eece604b445ffd91dcd9b34d6edc",
+    "app/dashboard/database.py": "cf23a0c8c29b964f00acb9aa3450df6ef44b2b6663ef18593b080e1f18a6199e",
+    "app/dashboard/static/app.js": "6819e24accbb179a871bab3c167143dc9bf0f478ed8e856926e02132796ea7ae"
+  }
+}

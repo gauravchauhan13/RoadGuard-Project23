@@ -1,0 +1,33 @@
+{
+  "experiment_id": "EXP-P06-006",
+  "name": "Overfitting and Generalization Study",
+  "purpose": "Demonstrate the generalization gap using high capacity MLP on tiny sample, and evaluate optimal model once on held-out test partition.",
+  "dataset": {
+    "name": "TwoMoons",
+    "samples": 300,
+    "noise": 0.20,
+    "generation_seed": 42
+  },
+  "split": {
+    "train_ratio": 0.60,
+    "val_ratio": 0.20,
+    "test_ratio": 0.20,
+    "split_seed": 12345
+  },
+  "overfitting_protocol": {
+    "sample_count": 20,
+    "architecture": [2, 32, 16, 1],
+    "parameters": 641,
+    "regularization": 0.0,
+    "epochs": 600,
+    "evidence_goal": "Demonstrate train loss convergence towards zero while validation loss diverges."
+  },
+  "generalization_protocol": {
+    "sample_count": 180,
+    "architecture": [2, 8, 4, 1],
+    "regularization_l2": 0.005,
+    "optimizer": "Momentum",
+    "epochs": 300,
+    "evaluation_rule": "Test partition evaluated exactly once after policy selection is finalized."
+  }
+}

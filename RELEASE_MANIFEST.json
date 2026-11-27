@@ -1,0 +1,65 @@
+{
+  "system": "RoadGuard (Project 23)",
+  "release_identifier": "RoadGuard-0.2.0-rc1",
+  "release_name": "Project 23 Release Candidate 1",
+  "date": "2026-11-22T03:45:00Z",
+  "closure_status": "CLOSED \u2014 RELEASE CANDIDATE",
+  "governance": {
+    "test_lock_status": "CLOSED",
+    "lstm_boundary": "Historical longitudinal sequence required; video frames strictly isolated",
+    "vae_boundary": "Augmentation research only; isolated from production inference",
+    "segmentation_boundary": "DeepCrack crack masks for D00/D10/D20; geometric cavity proxy for D40"
+  },
+  "operating_profiles": {
+    "balanced_production": 0.2,
+    "high_recall_audit": 0.15
+  },
+  "requirements_status": {
+    "REQ_01_USE_CASE_SRS": "COMPLETE",
+    "REQ_02_VIDEO_GPS_INGESTION": "PARTIAL (Field fleet validation gap)",
+    "REQ_03_MATH_SANDBOX": "COMPLETE",
+    "REQ_04_NEURAL_FUNDAMENTALS": "COMPLETE",
+    "REQ_05_OPTIMIZATION_ABLATIONS": "COMPLETE",
+    "REQ_06_LEARNING_RULES": "COMPLETE",
+    "REQ_07_PERCEPTION_URGENCY": "COMPLETE",
+    "REQ_08_VISION_BENCHMARK": "COMPLETE",
+    "REQ_09_ADVANCED_ML_LSTM_VAE": "COMPLETE",
+    "REQ_10_INTEGRATED_APP_VALIDATION": "PARTIAL (Severity F1 & GPS meter error unmeasurable without governed ground truth)"
+  },
+  "benchmarks": {
+    "detection_e08": {
+      "mAP50": 0.5512,
+      "mAP50_95": 0.2925
+    },
+    "classification_googlenet": {
+      "val_macro_f1": 0.703403,
+      "locked_test_accuracy": 0.80129,
+      "locked_test_macro_f1": 0.62361
+    },
+    "segmentation_unet": {
+      "locked_test_global_iou": 0.70303,
+      "locked_test_dice": 0.825623,
+      "precision": 0.807792,
+      "recall": 0.844258,
+      "specificity": 0.990915,
+      "threshold": 0.5
+    }
+  },
+  "critical_artifacts_sha256": {
+    "models/deployment/detection/e01_best.onnx": "1b4cc91f6a7e609318b8acd9c7ce2fef2d1585b8cc65a9c5feaa309143100b61",
+    "models/deployment/detection/e07_r1_best.onnx": "257396db1be0834d5c74a2d401a25ad747484763b0ce5506ac21f3099c6325cd",
+    "models/deployment/classification/p23_cls_02_googlenet.onnx": "b8e5bc324a594133f8bd213d063350d36f66d389590ba6f088158d70d9fd7485",
+    "models/deployment/segmentation/p23_seg_01_unet.onnx": "5c92ca772e44d567eb8437d88e39e0a4f1a4385addedcb8dd1d33c6a3ef8c5aa",
+    "models/source_frozen/classification/p23_cls_02_googlenet_best.pt": "e83eaa39772a34dd3c753580610a547bb280334fd89a90281a8925e262edeccf",
+    "models/source_frozen/segmentation/p23_seg_01_unet_best.pt": "f3aae16de3d188f9e47568120d4b31d585f0c4b1220a445ff58c2adcce43ec84",
+    "data/sequence/pavement_deterioration_dataset.csv": "4dc722a2c606d22d35878ba6391db7e8a56dbd6c0d822bf6d699b0ccdc4611c5",
+    "data/manifests/P23_VISION_TEST_LOCK.json": "b5b05deb871154c26ae526b1d7c5b9fdf19b015da16553af7a2d533c2d268670",
+    "config/default.json": "58a1deff57940a10e504549411832d07e72e9a5b35c4c9574aa81018fda98a8a",
+    "requirements.txt": "e0f1277a6c6f0560a5d1b973411de483f59c5afa4058ce43d0b35c94363f05e1",
+    "CMakeLists.txt": "6ac512d6f62997c25f26dfe45ec30c8705d0a987ed7ae1c6b4b09fac7cac0008",
+    "README.md": "a9c63df95fe197c725b6d249f679e50649c72fe8171a98397bea96f123b95c5f",
+    "PROJECT_STATUS.md": "ead88eb7d00e4f660079bdd911cecb1337d1f164f4bbeec83fede68a9d698603",
+    "docs/FINAL_VALIDATION_REPORT.md": "b01f6daab21660d1350a63e7f33931c4b6366662bb54150f2d4eea5aeb72d43b",
+    "docs/PROJECT23_FINAL_CLOSURE.md": "c54e74e6c969e2d7289dc6c4fd9b715a3331330b69918db950afde93ee42b91a"
+  }
+}

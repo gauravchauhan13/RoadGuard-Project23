@@ -1,0 +1,29 @@
+{
+  "dataset_id": "P23-CLS-v1",
+  "task": "Damage Patch Classification",
+  "target_taxonomy": ["D00", "D10", "D20", "D40"],
+  "intended_architecture": "ResNet-18 Baseline",
+  "candidate_sources": [
+    {
+      "source_name": "Road Damage Dataset (RDD2022) Cropped Patches",
+      "official_url": "https://crddc2022.sekilab.global/",
+      "license": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+      "provenance": "Sekilab, University of Tokyo & international consortium (Japan, India, Czech, Norway, USA, China)",
+      "road_domain_relevance": "Direct municipal road surface asphalt inspection across diverse international jurisdictions",
+      "compatibility": "Native 1:1 mapping with D00 (Wheel mark longitudinal), D10 (Equal interval longitudinal), D20 (Alligator), D40 (Pothole)",
+      "limitations": "Requires cropping from bounding boxes or sourcing pre-cropped patches; class imbalance with D40 being least frequent"
+    },
+    {
+      "source_name": "SDNET2018 Concrete Crack Classification Dataset",
+      "official_url": "https://digitalcommons.usu.edu/all_datasets/48/",
+      "license": "Creative Commons Public Domain Dedication (CC0 1.0)",
+      "provenance": "Utah State University bridge decks, pavements, and walls",
+      "road_domain_relevance": "High resolution concrete crack vs non-crack patch classification",
+      "compatibility": "Binary crack vs non-crack; does not differentiate D00 vs D10 vs D20 vs D40 multi-class municipal taxonomy",
+      "limitations": "Limited to concrete; lacks asphalt municipal distress variety"
+    }
+  ],
+  "acquisition_status": "BLOCKED",
+  "blocker_reason": "Sandbox environment is strictly isolated from external networks (urllib getaddrinfo failed, DNS blocked). No raw images exist in workspace root. Local ingestion from authorized offline media required.",
+  "hard_data_gate_verdict": "DATA_ACQUISITION_REQUIRED"
+}

@@ -1,0 +1,56 @@
+{
+  "experiment_id": "EXP-P06-001",
+  "name": "Controlled Optimizer Comparison",
+  "purpose": "Evaluate convergence rate, stability, updates, and final accuracy across Batch GD, SGD, Momentum, and Nesterov Accelerated Gradient.",
+  "dataset": {
+    "name": "TwoMoons",
+    "samples": 300,
+    "noise": 0.15,
+    "generation_seed": 42
+  },
+  "split": {
+    "train_ratio": 0.60,
+    "val_ratio": 0.20,
+    "test_ratio": 0.20,
+    "split_seed": 12345
+  },
+  "architecture": [2, 8, 4, 1],
+  "activation": "Sigmoid",
+  "loss": "MeanSquaredError",
+  "normalization": "StandardScaler",
+  "initialization": "XavierGlorot",
+  "initialization_seed": 100,
+  "epochs": 250,
+  "candidates": [
+    {
+      "name": "BatchGD",
+      "learning_rate": 0.50,
+      "update_frequency": "per_epoch",
+      "momentum": 0.0
+    },
+    {
+      "name": "SGD",
+      "learning_rate": 0.05,
+      "update_frequency": "per_sample",
+      "momentum": 0.0,
+      "shuffle": true,
+      "shuffle_seed": 42
+    },
+    {
+      "name": "Momentum",
+      "learning_rate": 0.02,
+      "update_frequency": "per_sample",
+      "momentum": 0.90,
+      "shuffle": true,
+      "shuffle_seed": 42
+    },
+    {
+      "name": "Nesterov",
+      "learning_rate": 0.02,
+      "update_frequency": "per_sample",
+      "momentum": 0.90,
+      "shuffle": true,
+      "shuffle_seed": 42
+    }
+  ]
+}

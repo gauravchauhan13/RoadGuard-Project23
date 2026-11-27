@@ -1,0 +1,65 @@
+{
+  "system": "Project 23 — Urban Pothole and Road Damage Assessment System",
+  "lock_phase": "Phase 8C Local Vision Benchmark Reconciliation & Closure",
+  "timestamp_utc": "2026-11-21T16:45:00Z",
+  "policy": {
+    "rule": "TEST_IS_REPORTING_ONLY_EVALUATED_AND_PERMANENTLY_CLOSED",
+    "enforcement": [
+      "NO_FURTHER_TEST_EVALUATION",
+      "NO_TEST_DRIVEN_HYPERPARAMETER_TUNING",
+      "NO_POST_TEST_MODEL_RESELECTION",
+      "NO_POST_TEST_SPLIT_REVISIONS",
+      "NO_TEST_AUGMENTATION"
+    ]
+  },
+  "locked_test_partitions": {
+    "P23_CLS_V1": {
+      "status": "CLOSED",
+      "manifest_sha256": "6c4ccb292597241f99dccbf442617b1fe2d6e66501e9ab594ea87b2baae95ec9",
+      "test_crops_count": 775,
+      "source_image_count": 340,
+      "evaluation_count": 1,
+      "pre_test_selection": "P23-CLS-02 (GoogLeNet) based strictly on validation macro-F1 (0.703403)",
+      "post_test_reselection_permitted": false,
+      "evaluation_summary": {
+        "P23-CLS-01_ResNet18": {
+          "locked_test_macro_f1": 0.675392,
+          "locked_test_accuracy": 0.846452
+        },
+        "P23-CLS-02_GoogLeNet": {
+          "validation_macro_f1": 0.703403,
+          "locked_test_macro_f1": 0.623610,
+          "locked_test_accuracy": 0.801290
+        }
+      }
+    },
+    "P23_SEG_V1": {
+      "status": "CLOSED",
+      "manifest_sha256": "f02ab86f23603299784cb71e5590cb8278bbf9f64549eef80b53d6d6f576958f",
+      "locked_test_pairs": 237,
+      "original_deepcrack_test_preserved": true,
+      "evaluation_count": 1,
+      "frozen_binary_threshold": 0.5,
+      "evaluation_summary": {
+        "P23-SEG-01_UNet_ResNet18": {
+          "best_epoch": 8,
+          "validation_iou": 0.715225,
+          "validation_dice": 0.833972,
+          "locked_test_global_iou": 0.703030,
+          "locked_test_dice": 0.825623,
+          "precision": 0.807792,
+          "recall": 0.844258,
+          "pixel_accuracy": 0.984569,
+          "specificity": 0.990915,
+          "mean_per_image_iou": 0.668590,
+          "mean_per_image_dice": 0.781169
+        }
+      }
+    },
+    "HISTORICAL_E08_LOCKED_TEST": {
+      "status": "QUARANTINED_UNTOUCHED",
+      "images_quarantined": 1237,
+      "historical_locked_test_mAP50_95": 0.292505
+    }
+  }
+}

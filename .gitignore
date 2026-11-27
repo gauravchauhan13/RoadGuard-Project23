@@ -1,0 +1,74 @@
+# Build and Environment Artifacts
+build/
+bin/
+lib/
+out/
+dist/
+
+# Visual Studio / MSVC Artifacts
+.vs/
+*.vcxproj*
+!*.vcxproj.filters
+*.sln
+*.user
+*.suo
+x64/
+x86/
+Debug/
+Release/
+
+# CMake Generated Files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.ninja
+.ninja_deps
+.ninja_log
+Testing/
+install_manifest.txt
+CTestTestfile.cmake
+
+# Editor / IDE Directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python & Experiment Artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+*.h5
+*.ckpt
+
+# Output & Log Files
+outputs/*
+!outputs/.gitkeep
+logs/*.log
+*.log
+
+# Large Datasets & Archives (Raw images/videos kept out of git as per DATASET_CARD.md)
+data/archives/
+data/derived/
+data/external/
+data/raw/
+data/processed/
+data/vae/*.bin
+kaggle_packages/
+scratch/
+outputs/release/*.zip
+models/source_frozen/
+*.zip
+*.bin
+
+# Deployment Models (Preserve deployment ONNX models; exclude tensorrt/engines)
+models/*.engine
+models/*.tensorrt
+!models/deployment/
+!models/README.md
+!data/README.md

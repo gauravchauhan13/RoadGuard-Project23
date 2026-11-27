@@ -1,0 +1,44 @@
+{
+  "$schema": "../schemas/dataset_version.schema.json",
+  "dataset_version": "v0.0.0-template",
+  "release_date": "2026-01-01",
+  "description": "TEMPLATE ONLY - Placeholder dataset release manifest illustrating required schema properties.",
+  "manifest_file": "data/manifests/master_manifest_placeholder.csv",
+  "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "split_policy_version": "SP-TEMPLATE-1.0",
+  "source_versions": {
+    "DATASET_A_TBD": "v0.0.0-tbd",
+    "DATASET_B_TBD": "v0.0.0-tbd"
+  },
+  "annotation_versions": {
+    "detection_yolo": "v0.0.0-tbd",
+    "segmentation_mask": "v0.0.0-tbd",
+    "classification": "v0.0.0-tbd"
+  },
+  "summary_counts": {
+    "total_records": 0,
+    "train_records": 0,
+    "val_records": 0,
+    "test_records": 0,
+    "negative_samples": 0,
+    "video_frame_records": 0,
+    "gps_tagged_records": 0
+  },
+  "class_counts": {
+    "D00": 0,
+    "D10": 0,
+    "D20": 0,
+    "D40": 0
+  },
+  "partition_checksums": {
+    "train_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "val_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "test_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "governance_status": {
+    "deduplication_performed": false,
+    "leakage_audit_passed": false,
+    "license_verified": false,
+    "test_partition_locked": false
+  }
+}

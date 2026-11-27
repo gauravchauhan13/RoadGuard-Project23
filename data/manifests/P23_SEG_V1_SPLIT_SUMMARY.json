@@ -1,0 +1,26 @@
+{
+  "dataset_id": "P23-SEG-v1",
+  "dataset_version": "1.0.0-frozen",
+  "manifest_path": "data/manifests/P23_SEG_V1_FROZEN_MANIFEST.csv",
+  "manifest_sha256": "f02ab86f23603299784cb71e5590cb8278bbf9f64549eef80b53d6d6f576958f",
+  "mask_encoding": "0_background_255_crack",
+  "total_pairs": 537,
+  "split_counts": {
+    "train": {
+      "pairs": 240,
+      "avg_foreground_ratio": 0.029271
+    },
+    "val": {
+      "pairs": 60,
+      "avg_foreground_ratio": 0.028554
+    },
+    "test": {
+      "pairs": 237,
+      "avg_foreground_ratio": 0.043271,
+      "status": "LOCKED_REPORTING_ONLY"
+    }
+  },
+  "split_seed": 42,
+  "split_policy": "deterministic_stratified_80_20_from_original_train; original_test_held_out_locked",
+  "duplicate_audit_reference": "0 exact duplicates between train and test"
+}

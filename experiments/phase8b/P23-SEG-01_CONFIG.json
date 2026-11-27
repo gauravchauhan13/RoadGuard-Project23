@@ -1,0 +1,69 @@
+{
+  "experiment_id": "P23-SEG-01",
+  "phase": "Phase 8C",
+  "task": "semantic_segmentation",
+  "architecture": "UNet",
+  "encoder": "ResNet18",
+  "pretrained_encoder": true,
+  "input_resolution": [
+    384,
+    544
+  ],
+  "mask_encoding": "0_background_1_crack",
+  "num_classes": 1,
+  "dataset_version": "P23_SEG_V1",
+  "manifest_path": "data/manifests/P23_SEG_V1_FROZEN_MANIFEST.csv",
+  "manifest_sha256": "f02ab86f23603299784cb71e5590cb8278bbf9f64549eef80b53d6d6f576958f",
+  "train_pairs": 240,
+  "val_pairs": 60,
+  "test_pairs": 237,
+  "random_seed": 42,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "t_max": 30,
+    "min_lr": 1e-06
+  },
+  "training_hyperparameters": {
+    "batch_size": 8,
+    "num_epochs": 30,
+    "early_stopping_patience": 6,
+    "early_stopping_metric": "val_iou",
+    "mode": "max"
+  },
+  "loss_formulation": {
+    "loss": "BCEWithLogitsLoss_plus_DiceLoss",
+    "bce_weight": 0.5,
+    "dice_weight": 0.5,
+    "rationale": "Mitigates extreme foreground class imbalance (crack pixels ~3% of image area)"
+  },
+  "augmentation_policy": {
+    "train": [
+      "RandomHorizontalFlip(p=0.5)",
+      "RandomVerticalFlip(p=0.5)",
+      "Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])"
+    ],
+    "val_test": [
+      "Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])"
+    ],
+    "spatial_sync_rule": "Identical geometric transformations applied synchronously to image and binary mask"
+  },
+  "evaluation_metrics": {
+    "primary_model_selection_metric": "val_iou",
+    "secondary_metrics": [
+      "dice_coefficient",
+      "pixel_precision",
+      "pixel_recall",
+      "pixel_f1",
+      "pixel_accuracy"
+    ]
+  },
+  "checkpoint_persistence_policy": {
+    "save_best": true,
+    "save_last": true,
+    "persistent_export_required": true,
+    "bundle_sha256_logging": true
+  }
+}

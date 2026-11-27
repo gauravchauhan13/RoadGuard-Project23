@@ -1,0 +1,33 @@
+{
+  "dataset_name": "DEEPCRACK",
+  "dataset_version": "P23_DEEPCRACK_SOURCE_v1",
+  "source_type": "PUBLIC_BENCHMARK_LIU_ET_AL_2019",
+  "source_archive": "data/archives/deepcrack/dataset/DeepCrack.zip",
+  "source_archive_sha256": "ec3fc2bee3b71c2cc3c74739cbc51c97b77f78193d08ce3dda0e16d7d41bf585",
+  "repository_archive": "data/archives/deepcrack/DeepCrack-master.zip",
+  "repository_archive_sha256": "1b9ba2d987fdee010b081d89bd787f865c045a4bf007e27b6f45880bc841c082",
+  "creation_timestamp_utc": "2026-11-21T14:15:00Z",
+  "raw_counts": {
+    "total_pairs": 537,
+    "train_pairs": 300,
+    "test_pairs": 237,
+    "dimension_mismatches": 0,
+    "corrupt_files": 0
+  },
+  "mask_semantics": {
+    "background_value": 0,
+    "crack_value": 255,
+    "encoding": "BINARY_0_255",
+    "foreground_ratio_train": 0.0291,
+    "foreground_ratio_test": 0.0433
+  },
+  "split_policy": {
+    "original_train_count": 300,
+    "original_test_count": 237,
+    "split_protection": "ORIGINAL_TEST_PARTITION_HELD_OUT_REPORTING_ONLY",
+    "validation_policy": "DERIVE_VAL_DETERMINISTICALLY_FROM_TRAIN_ONLY"
+  },
+  "provenance_status": "VERIFIED_GITHUB_YHLLEO_DEEPCRACK",
+  "license_status": "RESEARCH_AND_ACADEMIC_USE_STATED_IN_PAPER",
+  "audit_status": "AUDITED_TRAINING_READINESS_FROZEN"
+}

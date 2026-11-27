@@ -1,0 +1,124 @@
+{
+  "experiment": "E08",
+  "status": "PRETEST_FROZEN",
+  "timestamp_utc": "2026-11-20T16:59:36.132931+00:00",
+  "purpose": "Frozen RoadGuard multi-model routing policy selected exclusively using validation data before locked test evaluation.",
+  "specialists": {
+    "E01": {
+      "architecture": "YOLOv8n",
+      "checkpoint": "/kaggle/input/datasets/gauravchauhan13/roadguard-e01-best-model/best.pt",
+      "sha256": "acbca4937256d3f518e3413fe0e5a0c4fa8a9bc4f8f97bfc56b96e438a95bab0",
+      "imgsz": 640,
+      "role": "RDD specialist"
+    },
+    "E07-R1": {
+      "architecture": "YOLO11n",
+      "checkpoint": "/kaggle/input/datasets/gauravchauhan13/roadguard-e07-r1-final-model/weights/best.pt",
+      "sha256": "e92a0d16b5543eab5abafeef35e973b5e5cfbf6dc0185637200424943095f51d",
+      "imgsz": 960,
+      "role": "HRP4K / pothole specialist"
+    }
+  },
+  "inference_policy": {
+    "raw_confidence": 0.001,
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "precision": "FP16",
+    "specialist_inference": "Both frozen specialists run on each input image. The deterministic router selects exactly one specialist's detections."
+  },
+  "router": {
+    "type": "deterministic_prediction_based",
+    "feature": "delta_D40_max",
+    "feature_definition": "maximum D40 confidence from E07-R1 minus maximum D40 confidence from E01",
+    "threshold": 0.05,
+    "rule": "IF delta_D40_max > 0.050 THEN select E07-R1 ELSE select E01",
+    "tie_policy": "E01",
+    "threshold_source": "fixed_predeclared_validation_sweep",
+    "selection_metric": "validation_mAP50_95",
+    "threshold_locked": true,
+    "feature_locked": true
+  },
+  "validation_results": {
+    "E01_standalone": {
+      "mAP50_95": 0.270436
+    },
+    "E07_R1_standalone": {
+      "mAP50_95": 0.168453
+    },
+    "E08_automatic_T0": {
+      "threshold": 0.0,
+      "mAP50_95": 0.257947
+    },
+    "E08_selected": {
+      "threshold": 0.05,
+      "mAP50_95": 0.32383,
+      "gain_vs_E01_absolute": 0.053394,
+      "gain_vs_E01_relative_percent": 19.743673179606265,
+      "oracle_retention_percent": 92.37980042334442,
+      "selected_E01_images": 1002,
+      "selected_E07_R1_images": 612,
+      "RDD_routing_accuracy": 0.9328,
+      "HRP_routing_accuracy": 0.6267
+    },
+    "E08_oracle": {
+      "mAP50_95": 0.350542
+    }
+  },
+  "validation_artifacts": {
+    "threshold_selection": {
+      "path": "/kaggle/working/roadguard_e08/router_threshold_sweep/E08_D40_ROUTER_THRESHOLD_SELECTION.json",
+      "sha256": "5aeca14e5a064e684c375efea7c34cace0a200535d4bbbedf06f05ae6055e42a"
+    },
+    "threshold_sweep": {
+      "path": "/kaggle/working/roadguard_e08/router_threshold_sweep/E08_D40_ROUTER_THRESHOLD_SWEEP.csv",
+      "sha256": "49e5518b88e61769f62326d820b4d76ccac9d4a1e8701374694b54210c612a10"
+    },
+    "E01_validation_predictions": {
+      "path": "/kaggle/working/roadguard_e08/validation_predictions/E01_VAL_RAW.csv",
+      "sha256": "78ddd8e531cfcf9f3f576eaec86e907c2f99480afea6f1caccffe7130e048ac1"
+    },
+    "E07_R1_validation_predictions": {
+      "path": "/kaggle/working/roadguard_e08/validation_predictions/E07_R1_VAL_RAW.csv",
+      "sha256": "799073ea31ec8050bdc393ee6c61839d6e01f22a85f04a193d25a46c503d97bc"
+    }
+  },
+  "threshold_sweep": {
+    "predeclared_thresholds": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.075,
+      0.1,
+      0.125,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "selected_threshold": 0.05,
+    "selected_mAP50_95": 0.3238301136813896,
+    "grid_extended_after_results": false
+  },
+  "scientific_policy": {
+    "specialists_frozen": true,
+    "specialist_retraining_after_freeze": false,
+    "router_threshold_frozen": true,
+    "router_feature_frozen": true,
+    "validation_selection_complete": true,
+    "test_used_for_model_selection": false,
+    "test_used_for_router_selection": false,
+    "post_test_tuning_allowed": false
+  },
+  "locked_test": {
+    "RDD2022": 715,
+    "HRP4K": 900,
+    "combined": 1615,
+    "status": "UNTOUCHED_BEFORE_FREEZE"
+  },
+  "next_operation": "Persist this pre-test freeze record and validation artifacts, then perform one-time locked test comparison of E01, E07-R1 and frozen E08."
+}

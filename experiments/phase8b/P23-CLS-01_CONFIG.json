@@ -1,0 +1,73 @@
+{
+  "experiment_id": "P23-CLS-01",
+  "phase": "Phase 8C",
+  "task": "classification",
+  "architecture": "ResNet18",
+  "pretrained": true,
+  "pretrained_weights": "IMAGENET1K_V1",
+  "input_resolution": [
+    224,
+    224
+  ],
+  "class_mapping": {
+    "D00": 0,
+    "D10": 1,
+    "D20": 2,
+    "D40": 3
+  },
+  "num_classes": 4,
+  "dataset_version": "P23_CLS_V1",
+  "manifest_path": "data/manifests/P23_CLS_V1_FROZEN_MANIFEST.csv",
+  "manifest_sha256": "6c4ccb292597241f99dccbf442617b1fe2d6e66501e9ab594ea87b2baae95ec9",
+  "train_crops": 4327,
+  "val_crops": 722,
+  "test_crops": 775,
+  "random_seed": 42,
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "scheduler": "CosineAnnealingLR",
+    "t_max": 25,
+    "min_lr": 1e-06
+  },
+  "training_hyperparameters": {
+    "batch_size": 32,
+    "num_epochs": 25,
+    "early_stopping_patience": 5,
+    "early_stopping_metric": "val_macro_f1",
+    "mode": "max"
+  },
+  "class_imbalance_policy": {
+    "loss": "CrossEntropyLoss",
+    "class_weights": "inverse_frequency_balanced"
+  },
+  "augmentation_policy": {
+    "train": [
+      "RandomResizedCrop(224, scale=(0.8, 1.0))",
+      "RandomHorizontalFlip(p=0.5)",
+      "ColorJitter(0.1, 0.1, 0.1)",
+      "Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])"
+    ],
+    "val_test": [
+      "Resize((224, 224))",
+      "Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])"
+    ]
+  },
+  "evaluation_metrics": {
+    "primary_model_selection_metric": "val_macro_f1",
+    "secondary_metrics": [
+      "accuracy",
+      "macro_precision",
+      "macro_recall",
+      "per_class_f1",
+      "confusion_matrix"
+    ]
+  },
+  "checkpoint_persistence_policy": {
+    "save_best": true,
+    "save_last": true,
+    "persistent_export_required": true,
+    "bundle_sha256_logging": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "benchmark": "Project 23 — Urban Pothole and Road Damage Assessment System",
+  "task": "Semantic Defect Segmentation (Pavement Crack vs. Background Surface)",
+  "phase": "Phase 8C Local Vision Benchmark Reconciliation & Closure",
+  "timestamp_utc": "2026-11-21T16:45:00Z",
+  "dataset": {
+    "version": "P23_SEG_V1",
+    "source": "DeepCrack Benchmark (Liu et al. 2019)",
+    "formulation": "Binary Pixel-Level Semantic Segmentation",
+    "target_classes": {
+      "0": "Background Pavement Surface",
+      "1": "Crack Defect Structure"
+    },
+    "manifest_path": "data/manifests/P23_SEG_V1_FROZEN_MANIFEST.csv",
+    "manifest_sha256": "f02ab86f23603299784cb71e5590cb8278bbf9f64549eef80b53d6d6f576958f",
+    "split_counts": {
+      "train_pairs": 240,
+      "val_pairs": 60,
+      "locked_test_pairs": 237,
+      "total_pairs": 537
+    },
+    "leakage_safeguards": {
+      "original_deepcrack_test_preserved": true,
+      "namespaced_sample_ids": true,
+      "train_test_id_overlap": 0
+    }
+  },
+  "candidate_models": {
+    "P23-SEG-01": {
+      "model_name": "U-Net with Pretrained ResNet-18 Encoder",
+      "architecture": "UNet (ResNet18 Encoder)",
+      "pretrained_weights": "IMAGENET1K_V1",
+      "input_resolution": [384, 544],
+      "optimizer": "AdamW (lr=0.0003, weight_decay=0.0001)",
+      "batch_size": 8,
+      "num_epochs": 20,
+      "loss": "BCEWithLogitsLoss + DiceLoss (equal weight 0.5/0.5)",
+      "frozen_binary_threshold": 0.5,
+      "role": "High-Resolution Pavement Defect Boundary Delineation"
+    }
+  },
+  "training_and_validation_results": {
+    "best_epoch": 8,
+    "validation_iou": 0.715225,
+    "validation_dice": 0.833972
+  },
+  "locked_test_benchmark_metrics": {
+    "evaluation_count": 1,
+    "frozen_binary_threshold": 0.5,
+    "global_metrics": {
+      "global_iou": 0.703030,
+      "dice_pixel_f1": 0.825623,
+      "precision": 0.807792,
+      "recall": 0.844258,
+      "pixel_accuracy": 0.984569,
+      "specificity": 0.990915
+    },
+    "per_image_mean_metrics": {
+      "mean_per_image_iou": 0.668590,
+      "mean_per_image_dice": 0.781169
+    }
+  },
+  "closure_certification": {
+    "status": "CLOSED",
+    "test_partition_access_count": 1,
+    "further_training_permitted": false,
+    "further_threshold_tuning_permitted": false,
+    "further_test_evaluation_permitted": false,
+    "reproducibility_notes": "Training executed via kaggle/P23_SEG_TRAIN.py (Kaggle P100 GPU). Global IoU 0.703030 and Dice 0.825623 achieved at frozen threshold 0.5 with zero post-test modifications."
+  }
+}

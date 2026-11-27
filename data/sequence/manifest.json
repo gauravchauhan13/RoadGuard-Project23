@@ -1,0 +1,133 @@
+{
+  "dataset_id": "P23-SEQ-DETERIORATION-V1",
+  "phase": "Phase 9.1 Sequence Dataset Foundation",
+  "timestamp_utc": "2026-11-21T17:00:00Z",
+  "classification": "SYNTHETIC_SIMULATION_BASED_RESEARCH_DATA",
+  "synthetic_simulation_data": true,
+  "is_measured_field_data": false,
+  "random_seed": 42,
+  "governance_policy": {
+    "intended_use": "Empirical workflow validation of LSTM road deterioration forecasting (Requirement #9)",
+    "prohibited_claims": [
+      "MUST_NOT_BE_REPRESENTED_AS_MEASURED_MUNICIPAL_FIELD_DATA",
+      "MUST_NOT_BE_CLAIMED_AS_OFFICIAL_AASHTO_ASTM_EMPIRICAL_COEFFICIENTS",
+      "PREDICTION_ACCURACY_MEASURES_SIMULATION_DISTRIBUTION_NOT_REAL_WORLD_PAVEMENT_LONGEVITY"
+    ],
+    "field_deployment_prerequisite": "Real-world multi-year longitudinal field survey data is required before municipal deployment."
+  },
+  "dataset_statistics": {
+    "total_rows": 12000,
+    "unique_segments": 1000,
+    "observations_per_segment": 12,
+    "observation_frequency": "semi-annual",
+    "observation_duration_years": 5.5,
+    "split_distribution": {
+      "train_segments": 700,
+      "val_segments": 150,
+      "test_segments": 150,
+      "train_rows": 8400,
+      "val_rows": 1800,
+      "test_rows": 1800,
+      "segment_overlap_count": 0
+    }
+  },
+  "features_schema": {
+    "segment_id": {
+      "type": "string",
+      "description": "Unique road segment identifier (SEG_0001 to SEG_1000)"
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "val",
+        "test"
+      ],
+      "description": "Leakage-safe partition assigned strictly by segment"
+    },
+    "time_index": {
+      "type": "integer",
+      "range": [
+        0,
+        11
+      ],
+      "description": "Semi-annual observation index"
+    },
+    "elapsed_years": {
+      "type": "float",
+      "range": [
+        0.0,
+        5.5
+      ],
+      "unit": "years",
+      "step": 0.5
+    },
+    "pci": {
+      "type": "float",
+      "range": [
+        0.0,
+        100.0
+      ],
+      "unit": "Pavement Condition Index (ASTM D6433 conceptual scale)"
+    },
+    "pci_normalized": {
+      "type": "float",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "formulation": "pci / 100.0"
+    },
+    "traffic_load_index": {
+      "type": "float",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Cumulative traffic loading factor proxy"
+    },
+    "weather_exposure_index": {
+      "type": "float",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Seasonal climate/freeze-thaw severity index proxy"
+    }
+  },
+  "modeling_formulation": {
+    "initial_pci_distribution": "Uniform(94.0, 100.0)",
+    "base_wear_rate_alpha": "Uniform(1.2, 2.8)",
+    "curvature_exponent_beta": "Uniform(1.25, 1.70)",
+    "traffic_baseline": "Uniform(0.30, 0.85)",
+    "weather_seasonal_period": "Annual sinusoidal cycle with 2 semi-annual periods",
+    "degradation_equation": "delta_PCI = dt * alpha * beta * t^(beta - 1) * (0.55 + 0.50*Traffic + 0.45*Weather) + noise",
+    "future_lstm_window_policy": {
+      "historical_sequence_length": 6,
+      "input_features": 3,
+      "input_feature_names": [
+        "pci_normalized",
+        "traffic_load_index",
+        "weather_exposure_index"
+      ],
+      "forecast_horizon": 4,
+      "target_feature": "pci_normalized",
+      "valid_windows_per_segment": 3,
+      "total_train_windows": 2100,
+      "total_val_windows": 450,
+      "total_test_windows": 450
+    }
+  },
+  "file_integrity": {
+    "relative_path": "data/sequence/pavement_deterioration_dataset.csv",
+    "file_format": "CSV (RFC 4180 compliant)",
+    "sha256": "4dc722a2c606d22d35878ba6391db7e8a56dbd6c0d822bf6d699b0ccdc4611c5"
+  },
+  "verification_audit": {
+    "passed": true,
+    "leakage_audit": "PASS (0 segment overlap among train, val, and test)",
+    "row_count_audit": "PASS (Exactly 12,000 rows)",
+    "value_range_audit": "PASS (All features bounded within specified physical limits)",
+    "lstm_compatibility": "PASS (Supports History=6 and Horizon=4 across all 1,000 segments)"
+  }
+}

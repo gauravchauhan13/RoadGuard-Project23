@@ -1,0 +1,60 @@
+{
+  "classification": {
+    "model_id": "P23-CLS-02",
+    "architecture": "GoogLeNet",
+    "source_pt": "models/source_frozen/classification/p23_cls_02_googlenet_best.pt",
+    "source_pt_sha256": "e83eaa39772a34dd3c753580610a547bb280334fd89a90281a8925e262edeccf",
+    "deployment_onnx": "models/deployment/classification/p23_cls_02_googlenet.onnx",
+    "deployment_onnx_sha256": "b8e5bc324a594133f8bd213d063350d36f66d389590ba6f088158d70d9fd7485",
+    "opset": 17,
+    "input_name": "images",
+    "input_shape": [
+      "batch_size",
+      3,
+      224,
+      224
+    ],
+    "output_name": "logits",
+    "output_shape": [
+      "batch_size",
+      4
+    ],
+    "parity_metrics": {
+      "samples_tested": 37,
+      "max_logit_diff": 8.58306884765625e-06,
+      "max_prob_diff": 1.996755599975586e-06,
+      "class_agreement_pct": 100.0
+    }
+  },
+  "segmentation": {
+    "model_id": "P23-SEG-01",
+    "architecture": "UNet-ResNet18",
+    "source_pt": "models/source_frozen/segmentation/p23_seg_01_unet_best.pt",
+    "source_pt_sha256": "f3aae16de3d188f9e47568120d4b31d585f0c4b1220a445ff58c2adcce43ec84",
+    "deployment_onnx": "models/deployment/segmentation/p23_seg_01_unet.onnx",
+    "deployment_onnx_sha256": "5c92ca772e44d567eb8437d88e39e0a4f1a4385addedcb8dd1d33c6a3ef8c5aa",
+    "opset": 17,
+    "input_name": "images",
+    "input_shape": [
+      "batch_size",
+      3,
+      384,
+      544
+    ],
+    "output_name": "logits",
+    "output_shape": [
+      "batch_size",
+      1,
+      384,
+      544
+    ],
+    "threshold": 0.5,
+    "parity_metrics": {
+      "samples_tested": 60,
+      "max_logit_diff": 0.00017702579498291016,
+      "max_prob_diff": 3.5881996154785156e-05,
+      "differing_pixels": 0,
+      "mask_agreement_pct": 100.0
+    }
+  }
+}

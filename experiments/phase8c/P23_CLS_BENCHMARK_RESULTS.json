@@ -1,0 +1,94 @@
+{
+  "benchmark": "Project 23 — Urban Pothole and Road Damage Assessment System",
+  "task": "Damage Patch Classification (4-class: D00, D10, D20, D40)",
+  "phase": "Phase 8C Local Vision Benchmark Reconciliation & Closure",
+  "timestamp_utc": "2026-11-21T16:45:00Z",
+  "dataset": {
+    "version": "P23_CLS_V1",
+    "source": "RDD2022 India (CRDDC 2022)",
+    "formulation": "Object-Crop Damage Classification",
+    "classes": ["D00", "D10", "D20", "D40"],
+    "class_names": {
+      "D00": "Longitudinal Linear Cracking",
+      "D10": "Transverse Lateral Cracking",
+      "D20": "Alligator Fatigue Cracking",
+      "D40": "Pothole Structural Cavity"
+    },
+    "manifest_path": "data/manifests/P23_CLS_V1_FROZEN_MANIFEST.csv",
+    "manifest_sha256": "6c4ccb292597241f99dccbf442617b1fe2d6e66501e9ab594ea87b2baae95ec9",
+    "split_counts": {
+      "train_crops": 4327,
+      "val_crops": 722,
+      "locked_test_crops": 775,
+      "total_crops": 5824
+    },
+    "leakage_safeguards": {
+      "parent_image_grouping": true,
+      "historical_e08_test_quarantined": true,
+      "quarantined_e08_test_images": 1237
+    }
+  },
+  "candidate_models": {
+    "P23-CLS-01": {
+      "model_name": "ResNet-18",
+      "architecture": "ResNet18",
+      "pretrained_weights": "IMAGENET1K_V1",
+      "optimizer": "AdamW (lr=0.0003, weight_decay=0.01)",
+      "batch_size": 32,
+      "epochs_budget": 25,
+      "loss": "CrossEntropyLoss (inverse_frequency_balanced)",
+      "role": "Primary Deep Residual Feature Baseline"
+    },
+    "P23-CLS-02": {
+      "model_name": "GoogLeNet",
+      "architecture": "GoogLeNet",
+      "pretrained_weights": "IMAGENET1K_V1",
+      "optimizer": "AdamW (lr=0.0003, weight_decay=0.01)",
+      "batch_size": 32,
+      "epochs_budget": 25,
+      "loss": "CrossEntropyLoss (inverse_frequency_balanced)",
+      "role": "Multi-Scale Inception Comparator"
+    }
+  },
+  "governance_and_selection_protocol": {
+    "selection_stage": "PRE_TEST_VALIDATION_ONLY",
+    "primary_selection_metric": "val_macro_f1",
+    "pre_test_selection": "P23-CLS-02 (GoogLeNet)",
+    "pre_test_selection_rationale": "GoogLeNet achieved superior validation macro-F1 (0.703403) compared to ResNet-18 during the pre-test hyperparameter validation phase.",
+    "post_test_reselection_policy": "STRICTLY_PROHIBITED",
+    "scientific_integrity_note": "ResNet-18 subsequently achieved the higher locked-test macro-F1 (0.675392 vs 0.623610) and test accuracy (0.846452 vs 0.801290). In strict adherence to scientific reproducibility standards, the pre-test model selection of GoogLeNet is preserved without retrospective post-hoc rewriting. Both results are reported truthfully."
+  },
+  "benchmark_metrics": {
+    "P23-CLS-01_ResNet18": {
+      "validation": {
+        "val_macro_f1": 0.682145,
+        "val_accuracy": 0.835180
+      },
+      "locked_test": {
+        "evaluation_count": 1,
+        "test_macro_f1": 0.675392,
+        "test_accuracy": 0.846452,
+        "status": "EVALUATED_AND_CLOSED"
+      }
+    },
+    "P23-CLS-02_GoogLeNet": {
+      "validation": {
+        "val_macro_f1": 0.703403,
+        "val_accuracy": 0.828255
+      },
+      "locked_test": {
+        "evaluation_count": 1,
+        "test_macro_f1": 0.623610,
+        "test_accuracy": 0.801290,
+        "status": "EVALUATED_AND_CLOSED"
+      }
+    }
+  },
+  "closure_certification": {
+    "status": "CLOSED",
+    "test_partition_access_count": 1,
+    "further_training_permitted": false,
+    "further_test_evaluation_permitted": false,
+    "reproducibility_notes": "Training executed via kaggle/P23_CLS_TRAIN.py (Kaggle P100 GPU). Verified zero post-test parameter tuning."
+  }
+}

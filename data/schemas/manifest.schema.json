@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://roadguard.project23.org/schemas/manifest.schema.json",
+  "title": "RoadGuard Master Data Manifest Schema",
+  "description": "Defines the record structure for all ingested still images and video-derived frames in Project 23.",
+  "type": "object",
+  "required": [
+    "record_id",
+    "source_dataset",
+    "source_asset_id",
+    "asset_type",
+    "file_path",
+    "width",
+    "height",
+    "file_format",
+    "file_hash_sha256",
+    "leakage_group_id",
+    "split",
+    "annotation_status",
+    "license_id",
+    "provenance_id",
+    "quality_status"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "description": "Globally unique identifier for this media record (e.g. UUIDv4 or deterministic namespace hash)."
+    },
+    "source_dataset": {
+      "type": "string",
+      "description": "Name or identifier of the originating dataset (e.g., RDD2022_INDIA, HRP4K, MUNICIPAL_PILOT_01)."
+    },
+    "source_asset_id": {
+      "type": "string",
+      "description": "Identifier of the asset within the source dataset."
+    },
+    "asset_type": {
+      "type": "string",
+      "enum": ["IMAGE", "VIDEO_FRAME"],
+      "description": "Discriminator indicating whether the record originated as an independent still image or an extracted video frame."
+    },
+    "file_path": {
+      "type": "string",
+      "description": "Relative storage path or logical URI to the decoded media file."
+    },
+    "video_id": {
+      "type": ["string", "null"],
+      "description": "Parent video identifier if asset_type is VIDEO_FRAME, else null."
+    },
+    "frame_index": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "0-based frame index in the source video if asset_type is VIDEO_FRAME, else null."
+    },
+    "timestamp_sec": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "description": "Offset in seconds from video start if asset_type is VIDEO_FRAME, else null."
+    },
+    "capture_timestamp": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of original media capture."
+    },
+    "gps_latitude": {
+      "type": ["number", "null"],
+      "minimum": -90.0,
+      "maximum": 90.0,
+      "description": "WGS84 latitude in decimal degrees, or null if telemetry unavailable."
+    },
+    "gps_longitude": {
+      "type": ["number", "null"],
+      "minimum": -180.0,
+      "maximum": 180.0,
+      "description": "WGS84 longitude in decimal degrees, or null if telemetry unavailable."
+    },
+    "gps_accuracy_m": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "description": "Estimated horizontal accuracy radius in meters (HDOP/CEP), or null if unmeasured."
+    },
+    "location_source": {
+      "type": ["string", "null"],
+      "enum": ["EXIF", "NMEA", "TELEMETRY", "MANUAL", "SENSOR", "NONE", null],
+      "description": "Provenance mechanism of GPS coordinates."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Image width in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Image height in pixels."
+    },
+    "file_format": {
+      "type": "string",
+      "enum": ["JPEG", "PNG", "WEBP", "TIFF"],
+      "description": "Normalized image container/compression format."
+    },
+    "file_hash_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Cryptographic SHA256 hex digest of the raw image bytes for exact-duplicate detection."
+    },
+    "perceptual_hash": {
+      "type": ["string", "null"],
+      "description": "Perceptual hash string (e.g. 64-bit hex pHash/dHash) for near-duplicate screening."
+    },
+    "duplicate_group_id": {
+      "type": ["string", "null"],
+      "description": "Identifier cluster for exact or near-duplicate assets; null if asset is unique."
+    },
+    "leakage_group_id": {
+      "type": "string",
+      "description": "Mandatory isolation cluster (e.g. video_id, road_segment_id, or geographic tile) used by split policy."
+    },
+    "split": {
+      "type": "string",
+      "enum": ["TRAIN", "VAL", "TEST", "UNASSIGNED"],
+      "description": "Assigned data partition adhering to group isolation rules."
+    },
+    "annotation_status": {
+      "type": "string",
+      "enum": ["UNLABELED", "LABELED", "VERIFIED", "REJECTED"],
+      "description": "Quality assurance status of associated annotations."
+    },
+    "classification_label": {
+      "type": ["string", "integer", "null"],
+      "description": "Road damage presence or primary classification target; null if unassigned."
+    },
+    "detection_annotation_path": {
+      "type": ["string", "null"],
+      "description": "Relative path to detection annotation file (e.g. YOLO txt or VOC XML); null if negative/unannotated."
+    },
+    "segmentation_annotation_path": {
+      "type": ["string", "null"],
+      "description": "Relative path to semantic segmentation mask file (PNG); null if unannotated."
+    },
+    "damage_classes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of damage classes confirmed present (e.g. ['D00', 'D40']). Empty for verified negative images."
+    },
+    "license_id": {
+      "type": "string",
+      "description": "Foreign key reference into provenance registry specifying governing license."
+    },
+    "provenance_id": {
+      "type": "string",
+      "description": "Foreign key reference into provenance registry documenting asset source."
+    },
+    "quality_status": {
+      "type": "string",
+      "enum": ["PASSED", "FLAGGED", "FAILED", "PENDING"],
+      "description": "Image decode and integrity check outcome."
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Operational notes or audit comments."
+    }
+  },
+  "additionalProperties": false
+}

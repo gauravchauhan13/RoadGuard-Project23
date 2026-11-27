@@ -1,0 +1,10 @@
+{
+  "config/e08_frozen_config.json": "a14dcd4df27276d54ecad8e35218f85e025b6655adeeb4f0410f1bee19ee65aa",
+  "models/e01_best.pt": "acbca4937256d3f518e3413fe0e5a0c4fa8a9bc4f8f97bfc56b96e438a95bab0",
+  "models/e07_r1_best.pt": "e92a0d16b5543eab5abafeef35e973b5e5cfbf6dc0185637200424943095f51d",
+  "records/E08_EXPERIMENT_CLOSURE.json": "b597010274f78733beee76732a9c60ea14949b5aae1ea95e6df4b2a4a8bb4b11",
+  "records/E08_PRETEST_FREEZE.json": "9a8f220bd1ec57cc691cfa5105e92019d389ff2601f8493c85d4449195802a05",
+  "results/E08_FINAL_LOCKED_TEST_CLASS_AP.csv": "2eded2cdeed19dd9d0f57869bdb8d384a20efd4ee816daa3f3f4aa0b8d8f2067",
+  "results/E08_FINAL_LOCKED_TEST_RESULTS.json": "27d4a618d12ac5897b8ffa0de1900c4fcb3a36c7e14572ebd1cc3a9bd479f9e0",
+  "results/E08_FINAL_LOCKED_TEST_SUMMARY.csv": "b27fd5a7c16a5629cde004a93639d6418ba3f5d503f0bd66a75bdb0416cc5555"
+}

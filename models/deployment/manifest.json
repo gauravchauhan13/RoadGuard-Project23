@@ -1,0 +1,176 @@
+{
+  "manifest_version": "1.1.0",
+  "phase": "Phase 10A.1 — Frozen Model Activation & Parity Verification",
+  "generated_at": "2026-11-22T00:15:00Z",
+  "inference_backend": "ONNX Runtime C++ (1.20.1 Windows x64)",
+  "deployment_models": {
+    "detection": {
+      "system": "RoadGuard-E08",
+      "status": "ACTIVE",
+      "specialists": {
+        "E01": {
+          "model_id": "E01",
+          "role": "Crack Specialist (D00, D10, D20)",
+          "source_checkpoint": "Project23_RoadGuard_E08_Frozen/models/e01_best.pt",
+          "source_sha256": "acbca4937256d3f518e3413fe0e5a0c4fa8a9bc4f8f97bfc56b96e438a95bab0",
+          "deployment_model": "models/deployment/detection/e01_best.onnx",
+          "deployment_sha256": "1b4cc91f6a7e609318b8acd9c7ce2fef2d1585b8cc65a9c5feaa309143100b61",
+          "architecture": "YOLOv8n",
+          "input_resolution": [640, 640],
+          "input_shape": [1, 3, 640, 640],
+          "output_shape": [1, 8, 8400],
+          "classes": {
+            "0": "D00",
+            "1": "D10",
+            "2": "D20",
+            "3": "D40"
+          },
+          "preprocessing": "Letterbox resize 640x640 with stride 32, RGB normalization [0, 1]",
+          "output_interpretation": "[1, 8, 8400] transposed to candidate boxes (cx, cy, w, h, class_confidences), NMS IoU 0.70",
+          "conversion_metadata": {
+            "tool": "Ultralytics 8.4.216 ONNX exporter",
+            "opset": 17,
+            "export_date": "2026-11-21"
+          },
+          "numerical_parity_verification": {
+            "validation_sample": "data/archives/rdd2022_india/raw/21431547/RDD2022_released_through_CRDDC2022/RDD2022/India/India/train/images/India_000014.jpg",
+            "sample_provenance": "Non-locked RDD2022 India training partition (0% test access)",
+            "max_coordinate_divergence_px": 0.000793,
+            "max_confidence_divergence": 0.000793,
+            "parity_target": "coord < 1.0 px, conf < 1e-3",
+            "verdict": "PASS"
+          },
+          "frozen_status": "LOCKED"
+        },
+        "E07-R1": {
+          "model_id": "E07-R1",
+          "role": "Pothole Specialist (D40)",
+          "source_checkpoint": "Project23_RoadGuard_E08_Frozen/models/e07_r1_best.pt",
+          "source_sha256": "e92a0d16b5543eab5abafeef35e973b5e5cfbf6dc0185637200424943095f51d",
+          "deployment_model": "models/deployment/detection/e07_r1_best.onnx",
+          "deployment_sha256": "257396db1be0834d5c74a2d401a25ad747484763b0ce5506ac21f3099c6325cd",
+          "architecture": "YOLO11n",
+          "input_resolution": [960, 960],
+          "input_shape": [1, 3, 960, 960],
+          "output_shape": [1, 8, 18900],
+          "classes": {
+            "0": "D00",
+            "1": "D10",
+            "2": "D20",
+            "3": "D40"
+          },
+          "preprocessing": "Letterbox resize 960x960 with stride 32, RGB normalization [0, 1]",
+          "output_interpretation": "[1, 8, 18900] transposed to candidate boxes (cx, cy, w, h, class_confidences), NMS IoU 0.70",
+          "conversion_metadata": {
+            "tool": "Ultralytics 8.4.216 ONNX exporter",
+            "opset": 17,
+            "export_date": "2026-11-21"
+          },
+          "numerical_parity_verification": {
+            "validation_sample": "data/archives/rdd2022_india/raw/21431547/RDD2022_released_through_CRDDC2022/RDD2022/India/India/train/images/India_000014.jpg",
+            "sample_provenance": "Non-locked RDD2022 India training partition (0% test access)",
+            "max_coordinate_divergence_px": 0.001648,
+            "max_confidence_divergence": 0.00000427,
+            "parity_target": "coord < 1.0 px, conf < 1e-3",
+            "verdict": "PASS"
+          },
+          "frozen_status": "LOCKED"
+        }
+      },
+      "router_policy": {
+        "feature": "delta_D40_max = max(conf_E07R1(D40)) - max(conf_E01(D40))",
+        "threshold": 0.05,
+        "rule": "If delta_D40_max > 0.050 select E07-R1; else select E01",
+        "tie_policy": "E01",
+        "frozen_status": "LOCKED"
+      }
+    },
+    "classification": {
+      "model_id": "P23-CLS-02",
+      "architecture": "GoogLeNet",
+      "role": "Secondary Object-Crop Defect Classifier",
+      "selection_stage": "PRE_TEST_VALIDATION_ONLY",
+      "selection_rationale": "Superior validation macro-F1 (0.703403 vs 0.682145) prior to locked-test evaluation",
+      "source_checkpoint": "models/source_frozen/classification/p23_cls_02_googlenet_best.pt",
+      "source_sha256": "e83eaa39772a34dd3c753580610a547bb280334fd89a90281a8925e262edeccf",
+      "deployment_model": "models/deployment/classification/p23_cls_02_googlenet.onnx",
+      "deployment_sha256": "b8e5bc324a594133f8bd213d063350d36f66d389590ba6f088158d70d9fd7485",
+      "status": "ACTIVE",
+      "classes": {
+        "0": "D00",
+        "1": "D10",
+        "2": "D20",
+        "3": "D40"
+      },
+      "class_mapping": {
+        "D00": 0,
+        "D10": 1,
+        "D20": 2,
+        "D40": 3
+      },
+      "input_resolution": [224, 224],
+      "input_shape": ["batch_size", 3, 224, 224],
+      "output_shape": ["batch_size", 4],
+      "preprocessing": "Crop resize 224x224 RGB, ImageNet normalization (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])",
+      "output_interpretation": "Softmax over 4 logits; argmax provides predicted class; max softmax probability provides classification confidence",
+      "conversion_metadata": {
+        "tool": "PyTorch 2.11 TorchScript ONNX exporter (dynamo=False)",
+        "opset": 17,
+        "export_date": "2026-11-22"
+      },
+      "numerical_parity_verification": {
+        "dataset": "P23_CLS_V1 Validation Partition (NON-LOCKED ONLY)",
+        "samples_tested": 37,
+        "max_absolute_logit_difference": 0.00000858,
+        "max_probability_difference": 0.00000200,
+        "class_agreement_percentage": 100.0,
+        "verdict": "PASS"
+      },
+      "frozen_status": "LOCKED"
+    },
+    "segmentation": {
+      "model_id": "P23-SEG-01",
+      "architecture": "UNet-ResNet18",
+      "role": "Secondary Defect Boundary Semantic Segmenter",
+      "frozen_threshold": 0.5,
+      "source_checkpoint": "models/source_frozen/segmentation/p23_seg_01_unet_best.pt",
+      "source_sha256": "f3aae16de3d188f9e47568120d4b31d585f0c4b1220a445ff58c2adcce43ec84",
+      "deployment_model": "models/deployment/segmentation/p23_seg_01_unet.onnx",
+      "deployment_sha256": "5c92ca772e44d567eb8437d88e39e0a4f1a4385addedcb8dd1d33c6a3ef8c5aa",
+      "status": "ACTIVE",
+      "input_resolution": [384, 544],
+      "input_shape": ["batch_size", 3, 384, 544],
+      "output_shape": ["batch_size", 1, 384, 544],
+      "preprocessing": "Bilinear resize 544x384 (WxH) RGB, ImageNet normalization (mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])",
+      "output_interpretation": "Sigmoid over raw logits; threshold strictly locked at 0.5; foreground pixel ratio calculates defect density",
+      "conversion_metadata": {
+        "tool": "PyTorch 2.11 TorchScript ONNX exporter (dynamo=False)",
+        "opset": 17,
+        "export_date": "2026-11-22"
+      },
+      "numerical_parity_verification": {
+        "dataset": "P23_SEG_V1 Validation Partition (NON-LOCKED ONLY)",
+        "samples_tested": 60,
+        "total_pixels_compared": 12533760,
+        "max_absolute_logit_difference": 0.00017703,
+        "max_sigmoid_probability_difference": 0.00003588,
+        "differing_pixels_at_threshold_0_5": 0,
+        "binary_mask_agreement_percentage": 100.0,
+        "verdict": "PASS"
+      },
+      "frozen_status": "LOCKED"
+    },
+    "sequence_lstm": {
+      "model_id": "P23-SEQ-01",
+      "architecture": "C++20 PavementDeteriorationLSTM",
+      "deployment_status": "NATIVE_CPP20_AVAILABLE",
+      "integration_boundary": "Exposed as roadguard::sequence::DeteriorationLSTM for longitudinal deterioration modeling; deferred from single-image requests."
+    },
+    "generative_vae": {
+      "model_id": "P23-VAE-01",
+      "architecture": "C++20 VariationalAutoencoder",
+      "deployment_status": "RESEARCH_MODULE_ISOLATED",
+      "notes": "Quarantined from production inference pipeline; available for offline defect patch augmentation."
+    }
+  }
+}

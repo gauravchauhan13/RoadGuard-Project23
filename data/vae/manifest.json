@@ -1,0 +1,49 @@
+{
+  "dataset_id": "P23-VAE-AUGMENTATION-DATASET-V1",
+  "description": "Governed 32x32 grayscale defect crops for VAE representation learning and augmentation",
+  "provenance": {
+    "source_manifest": "data/manifests/P23_CLS_V1_FROZEN_MANIFEST.csv",
+    "source_manifest_sha256": "6c4ccb292597241f99dccbf442617b1fe2d6e66501e9ab594ea87b2baae95ec9",
+    "test_samples_included": 0,
+    "quarantine_guarantee": "Strict zero-leakage filter applied. 775 locked-test crops excluded."
+  },
+  "specifications": {
+    "channels": 1,
+    "width": 32,
+    "height": 32,
+    "flattened_dimension": 1024,
+    "pixel_normalization": "[0.0, 1.0]",
+    "class_mapping": {
+      "D00": 0,
+      "D10": 1,
+      "D20": 2,
+      "D40": 3
+    }
+  },
+  "partitions": {
+    "train": {
+      "num_samples": 4327,
+      "binary_file": "vae_train_patches.bin",
+      "binary_sha256": "75e82ef93ed878ae509a2a97e3ca91b1320e22bd3939dfba3d1806ba77f2b3c7",
+      "file_size_bytes": 17740712,
+      "class_distribution": {
+        "D00": 970,
+        "D10": 43,
+        "D20": 1301,
+        "D40": 2013
+      }
+    },
+    "val": {
+      "num_samples": 722,
+      "binary_file": "vae_val_patches.bin",
+      "binary_sha256": "2083fd3dac7a378946184c6eabb7a86648780e82fd3e880270dbcef5c64e031c",
+      "file_size_bytes": 2960212,
+      "class_distribution": {
+        "D00": 168,
+        "D10": 7,
+        "D20": 205,
+        "D40": 342
+      }
+    }
+  }
+}

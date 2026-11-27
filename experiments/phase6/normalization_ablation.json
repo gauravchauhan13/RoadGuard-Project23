@@ -1,0 +1,33 @@
+{
+  "experiment_id": "EXP-P06-003",
+  "name": "Feature Normalization Ablation",
+  "purpose": "Evaluate gradient descent stability when training on raw un-normalized features vs StandardScaler z-score normalization.",
+  "dataset": {
+    "name": "TwoMoons_Skewed",
+    "samples": 300,
+    "noise": 0.15,
+    "generation_seed": 42,
+    "feature_scaling": [10.0, 0.1],
+    "feature_offset": [50.0, -5.0]
+  },
+  "split": {
+    "train_ratio": 0.60,
+    "val_ratio": 0.20,
+    "test_ratio": 0.20,
+    "split_seed": 12345
+  },
+  "architecture": [2, 8, 4, 1],
+  "optimizer": "SGD",
+  "learning_rate": 0.01,
+  "epochs": 200,
+  "candidates": [
+    {
+      "name": "RawUnnormalized",
+      "normalization": "None"
+    },
+    {
+      "name": "StandardScaler",
+      "normalization": "z-score (fit on train only)"
+    }
+  ]
+}
