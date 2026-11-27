@@ -32,7 +32,7 @@ from app.dashboard.database import (
     insert_session, insert_damage_event, insert_observations
 )
 from scripts.video_processor import (
-    process_video_inspection, find_roadguard_binary, get_progress,
+    process_video_inspection, process_image_inspection, find_roadguard_binary, get_progress,
     init_progress, set_progress_result, set_progress_error
 )
 
@@ -141,7 +141,6 @@ async def api_analyze_image(
     latitude: Optional[float] = Form(None),
     longitude: Optional[float] = Form(None)
 ):
-    binary_path = find_roadguard_binary()
     timestamp_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
     session_id = f"SES-IMG-{timestamp_tag}"
     out_dir = os.path.join(OUTPUTS_DIR, "dashboard_images", session_id)
@@ -151,15 +150,22 @@ async def api_analyze_image(
     with open(input_path, "wb") as f:
         f.write(await file.read())
 
-    # Execute C++ RoadGuard binary
-    cmd = [
-        binary_path, "analyze", input_path,
-        "--output", out_dir,
-        "--conf", str(conf_threshold)
-    ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if res.returncode != 0:
-        raise HTTPException(status_code=500, detail=f"C++ Pipeline failed: {res.stderr}")
+    try:
+        binary_path = find_roadguard_binary()
+        cmd = [
+            binary_path, "analyze", input_path,
+            "--output", out_dir,
+            "--conf", str(conf_threshold)
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if res.returncode != 0:
+            raise HTTPException(status_code=500, detail=f"C++ Pipeline failed: {res.stderr}")
+    except FileNotFoundError:
+        process_image_inspection(
+            image_path=input_path,
+            output_dir=out_dir,
+            conf_threshold=conf_threshold
+        )
 
     base_name = os.path.splitext(file.filename)[0]
     json_path = os.path.join(out_dir, f"{base_name}_report.json")
@@ -334,6 +340,10 @@ async def api_analyze_demo_video(
 ):
     demo_video_path = os.path.join(PROJECT_ROOT, "outputs", "dashboard_videos", "SES-VID-20261122_011505", "gemini_generated_video_424a94b3.mp4")
     if not os.path.exists(demo_video_path):
+        bundled_demo = os.path.join(PROJECT_ROOT, "data", "demo", "demo_road_sequence.mp4")
+        if os.path.exists(bundled_demo):
+            demo_video_path = bundled_demo
+    if not os.path.exists(demo_video_path):
         # Fallback search for any existing mp4 in outputs
         found = None
         for root, dirs, files in os.walk(os.path.join(PROJECT_ROOT, "outputs")):
@@ -455,4 +465,6 @@ async def api_analyze_video(
     return result
 
 if __name__ == "__main__":
-    uvicorn.run("app.dashboard.server:app", host="127.0.0.1", port=8000, reload=False)
+    port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
+    uvicorn.run("app.dashboard.server:app", host=host, port=port, reload=False)

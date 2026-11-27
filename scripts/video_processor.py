@@ -149,7 +149,7 @@ class RoadGuardModelManager:
     def __init__(self):
         opts = ort.SessionOptions()
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        opts.intra_op_num_threads = 4
+        opts.intra_op_num_threads = int(os.environ.get("OMP_NUM_THREADS", "4"))
         opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
 
         e01_path = os.path.join(PROJECT_ROOT, "models", "deployment", "detection", "e01_best.onnx")
@@ -1455,3 +1455,233 @@ def process_video_inspection(
     }
     set_progress_result(s_id, ret_payload)
     return ret_payload
+
+
+def process_image_inspection(
+    image_path: str,
+    output_dir: str,
+    conf_threshold: float = 0.20,
+    enable_borderline_verification: bool = True
+) -> Dict[str, Any]:
+    """
+    Python ONNX Runtime image inspection fallback matching the C++ RoadGuard pipeline:
+    E08 Dual-Specialist Router -> Borderline D40 Rule B -> Duplicate Consolidation ->
+    GoogLeNet Secondary Classification -> Selective U-Net Segmentation (cracks only) ->
+    Severity & Urgency Scoring -> Annotated JPEG + JSON + CSV export.
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    t_start = time.time()
+    models = RoadGuardModelManager.get_instance()
+
+    frame = cv2.imread(image_path)
+    if frame is None:
+        raise ValueError(f"Cannot read image file: {image_path}")
+    height, width = frame.shape[:2]
+
+    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
+    std = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
+
+    det_run_conf = 0.15 if (enable_borderline_verification and conf_threshold >= 0.20) else conf_threshold
+    e01_dets, out01_raw, _ = run_yolo_detector(models.e01_session, frame, conf_threshold=det_run_conf, nms_iou=0.70)
+    e07_dets, out07_raw, _ = run_yolo_detector(models.e07_session, frame, conf_threshold=det_run_conf, nms_iou=0.70)
+
+    max_d40_e01 = float(np.max(out01_raw[7, :])) if out01_raw is not None else 0.0
+    max_d40_e07 = float(np.max(out07_raw[7, :])) if out07_raw is not None else 0.0
+    delta_d40 = max_d40_e07 - max_d40_e01
+
+    if delta_d40 > 0.050:
+        raw_active = e07_dets
+        selected_router = "E07-R1"
+    else:
+        raw_active = e01_dets
+        selected_router = "E01"
+
+    strong_candidates = []
+    borderline_proposals = []
+    for d in raw_active:
+        if d["confidence"] >= conf_threshold:
+            d["verification_state"] = "STANDARD"
+            d["verification_rule"] = "NONE"
+            strong_candidates.append(d)
+        elif enable_borderline_verification and d["confidence"] >= 0.15 and d.get("class_code") == "D40":
+            borderline_proposals.append(d)
+
+    strong_candidates = consolidate_duplicates_py(strong_candidates, containment_thresh=0.80, iou_thresh=0.60)
+
+    verified_borderlines = []
+    for b_cand in borderline_proposals:
+        b_box = b_cand["bbox"]
+        is_dup = False
+        for s_cand in strong_candidates:
+            s_box = s_cand["bbox"]
+            ix1 = max(b_box[0], s_box[0])
+            iy1 = max(b_box[1], s_box[1])
+            ix2 = min(b_box[2], s_box[2])
+            iy2 = min(b_box[3], s_box[3])
+            inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+            b_area = max(1.0, (b_box[2] - b_box[0]) * (b_box[3] - b_box[1]))
+            s_area = max(1.0, (s_box[2] - s_box[0]) * (s_box[3] - s_box[1]))
+            union = b_area + s_area - inter
+            iou = inter / union if union > 0.0 else 0.0
+            if s_cand.get("class_code") != "D40":
+                if iou >= 0.75:
+                    is_dup = True
+                    break
+                continue
+            if inter / b_area >= 0.70 or iou >= 0.50:
+                is_dup = True
+                break
+        if is_dup or not evaluate_geometric_plausibility_py(b_box, width, height):
+            continue
+
+        bw = b_box[2] - b_box[0]
+        bh = b_box[3] - b_box[1]
+        cx1 = max(0, int(b_box[0] - bw * 0.10))
+        cy1 = max(0, int(b_box[1] - bh * 0.10))
+        cx2 = min(width, int(b_box[2] + bw * 0.10))
+        cy2 = min(height, int(b_box[3] + bh * 0.10))
+        crop = frame[cy1:cy2, cx1:cx2]
+        if crop.size == 0:
+            continue
+
+        c_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+        c_res = cv2.resize(c_rgb, (224, 224)).astype(np.float32) / 255.0
+        c_norm = (c_res - mean) / std
+        c_tensor = np.transpose(c_norm, (2, 0, 1))[np.newaxis, ...]
+        cls_in = models.cls_session.get_inputs()[0].name
+        cls_out = models.cls_session.run(None, {cls_in: c_tensor})[0][0]
+        probs = np.exp(cls_out - np.max(cls_out)) / np.sum(np.exp(cls_out - np.max(cls_out)))
+        pred_idx = int(np.argmax(probs))
+        if models.class_names[pred_idx] == "D40" and float(probs[3]) >= 0.50:
+            b_cand["verification_state"] = "VERIFIED_BORDERLINE"
+            b_cand["verification_rule"] = "RC2_RULE_B"
+            verified_borderlines.append(b_cand)
+
+    active_detections = consolidate_duplicates_py(
+        strong_candidates + verified_borderlines, containment_thresh=0.80, iou_thresh=0.60
+    )
+
+    events = []
+    annotated = frame.copy()
+    priority_colors = {
+        "CRITICAL": (30, 30, 220),
+        "HIGH": (0, 140, 255),
+        "MEDIUM": (0, 215, 255),
+        "LOW": (240, 140, 0)
+    }
+
+    for idx, det in enumerate(active_detections):
+        b = det["bbox"]
+        bw = b[2] - b[0]
+        bh = b[3] - b[1]
+        cx1 = max(0, int(b[0] - bw * 0.10))
+        cy1 = max(0, int(b[1] - bh * 0.10))
+        cx2 = min(width, int(b[2] + bw * 0.10))
+        cy2 = min(height, int(b[3] + bh * 0.10))
+        crop = frame[cy1:cy2, cx1:cx2]
+
+        cls_code = det["class_code"]
+        cls_name = models.cls_name_map.get(cls_code, cls_code)
+        if crop.size > 0:
+            c_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+            c_res = cv2.resize(c_rgb, (224, 224)).astype(np.float32) / 255.0
+            c_norm = (c_res - mean) / std
+            c_tensor = np.transpose(c_norm, (2, 0, 1))[np.newaxis, ...]
+            cls_in = models.cls_session.get_inputs()[0].name
+            cls_out = models.cls_session.run(None, {cls_in: c_tensor})[0][0]
+            probs = np.exp(cls_out - np.max(cls_out)) / np.sum(np.exp(cls_out - np.max(cls_out)))
+            pred_idx = int(np.argmax(probs))
+            cls_code = models.class_names[pred_idx]
+            cls_name = models.cls_name_map.get(cls_code, cls_code)
+
+        if cls_code == "D40":
+            area_ratio = 0.0
+            seg_status = "NOT_APPLICABLE_POTHOLE"
+            affected_px = 0
+        elif crop.size > 0:
+            s_rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+            s_res = cv2.resize(s_rgb, (544, 384)).astype(np.float32) / 255.0
+            s_norm = (s_res - mean) / std
+            s_tensor = np.transpose(s_norm, (2, 0, 1))[np.newaxis, ...].astype(np.float32)
+            seg_in = models.seg_session.get_inputs()[0].name
+            seg_logits = models.seg_session.run(None, {seg_in: s_tensor})[0][0, 0]
+            seg_probs = 1.0 / (1.0 + np.exp(-seg_logits))
+            mask = (seg_probs >= 0.50).astype(np.uint8)
+            affected_px = int(np.sum(mask))
+            if affected_px == 0:
+                area_ratio = 0.0
+                seg_status = "EMPTY_MASK"
+            else:
+                area_ratio = float(affected_px / mask.size)
+                seg_status = "VALID"
+        else:
+            area_ratio = 0.0
+            seg_status = "EMPTY_MASK"
+            affected_px = 0
+
+        sev, prio = evaluate_severity_and_priority(
+            cls_code, det["confidence"], b, width, height, area_ratio, seg_status
+        )
+
+        ev_obj = {
+            "damage_class": cls_code,
+            "damage_name": cls_name,
+            "confidence": round(det["confidence"], 4),
+            "bounding_box": {
+                "x_min": round(b[0], 2),
+                "y_min": round(b[1], 2),
+                "x_max": round(b[2], 2),
+                "y_max": round(b[3], 2)
+            },
+            "severity": sev,
+            "maintenance_priority": prio,
+            "segmentation": {
+                "affected_pixels": affected_px,
+                "affected_area_ratio": round(area_ratio, 4),
+                "status": seg_status
+            },
+            "verification": {
+                "state": det.get("verification_state", "STANDARD"),
+                "rule": det.get("verification_rule", "NONE")
+            }
+        }
+        events.append(ev_obj)
+
+        color = priority_colors.get(prio["category"], (240, 140, 0))
+        x1, y1, x2, y2 = int(b[0]), int(b[1]), int(b[2]), int(b[3])
+        cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
+        v_tag = "[V] " if ev_obj["verification"]["state"] == "VERIFIED_BORDERLINE" else ""
+        label = f"#{idx+1} {v_tag}{cls_code} {int(round(det['confidence']*100))}% | Sev {sev['score']:.1f} | {prio['category']}"
+        t_size, _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
+        by1 = max(0, y1 - t_size[1] - 8)
+        cv2.rectangle(annotated, (x1, by1), (min(width, x1 + t_size[0] + 8), by1 + t_size[1] + 8), color, -1)
+        txt_col = (0, 0, 0) if prio["category"] in ("HIGH", "MEDIUM") else (255, 255, 255)
+        cv2.putText(annotated, label, (x1 + 4, by1 + t_size[1] + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.45, txt_col, 1, cv2.LINE_AA)
+
+    base_name = os.path.splitext(os.path.basename(image_path))[0]
+    annotated_path = os.path.join(output_dir, f"{base_name}_annotated.jpg")
+    json_path = os.path.join(output_dir, f"{base_name}_report.json")
+    csv_path = os.path.join(output_dir, f"{base_name}_work_order.csv")
+
+    cv2.imwrite(annotated_path, annotated)
+
+    avg_sev = float(np.mean([e["severity"]["score"] for e in events])) if events else 0.0
+    elapsed_ms = round((time.time() - t_start) * 1000.0, 2)
+    report = {
+        "image_width": width,
+        "image_height": height,
+        "router": {"selected_specialist": selected_router, "delta_d40": round(delta_d40, 4)},
+        "timing": {"total_ms": elapsed_ms},
+        "summary": {"total_events": len(events), "average_severity_score": round(avg_sev, 2)},
+        "events": events
+    }
+    with open(json_path, "w", encoding="utf-8") as jf:
+        json.dump(report, jf, indent=2)
+
+    with open(csv_path, "w", newline="", encoding="utf-8") as cf:
+        writer = csv.writer(cf)
+        writer.writerow(["index", "class_code", "damage_name", "confidence", "severity", "priority", "verification_state"])
+        for i, e in enumerate(events):
+            writer.writerow([i + 1, e["damage_class"], e["damage_name"], e["confidence"], e["severity"]["score"], e["maintenance_priority"]["category"], e["verification"]["state"]])
+
+    return report
