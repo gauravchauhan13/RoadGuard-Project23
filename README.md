@@ -1,5 +1,6 @@
 # RoadGuard (Project 23) — Urban Pavement Assessment Engine
 
+**Live Dashboard:** https://roadguard-dashboard.onrender.com  
 **Industry Domain:** Municipal Infrastructure & Public Works  
 **Release Identifier:** `RoadGuard-0.2.0-rc2.1` (Project 23 Preferred Release Candidate)  
 **Status:** **FROZEN — PREFERRED RELEASE CANDIDATE**  
